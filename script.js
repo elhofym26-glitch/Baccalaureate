@@ -4,6 +4,8 @@ import { initStudentExams, initAdminExams } from "./exams.js";
 import { initStudentExtras, initAdminExtras } from "./extras.js";
 import { initStudentVideos, initAdminVideos } from "./videos.js";
 import { initStudentPosts, initAdminPosts } from "./posts.js";
+import { initStudentAssistant } from "./assistant.js";
+import { SUBJECTS, CORE_SUBJECTS, SECTION_SUBJECTS, LANGUAGES, specialtyChoices, subjectName, mySubjects, subjectImage } from "./subjects.js";
 
 window.__lmsReady = "phase2";
 const $ = (s, r = document) => r.querySelector(s);
@@ -11,7 +13,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const page = document.body.dataset.page;
 
 // الأقسام الأربعة. الحقل في قاعدة البيانات اسمه grade (للتوافق) ومحتواه هو القسم.
-const SECTIONS = { health:"طب وعلوم حياة", eng:"هندسة وعلوم حاسب", business:"إدارة أعمال", arts:"آداب وفنون" };
+const SECTIONS = { health:"الطب وعلوم الحياة", eng:"الهندسة وعلوم الحاسب", business:"إدارة الأعمال", arts:"الأدب" };
 const ERR = {
   "auth/invalid-credential":"البريد الإلكتروني أو كلمة المرور غير صحيحة.",
   "auth/user-not-found":"البريد الإلكتروني أو كلمة المرور غير صحيحة.",
@@ -102,6 +104,7 @@ const ICONS = {
   folder:'<path d="M3 7.5a2 2 0 0 1 2-2h3.8l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   trophy:'<path d="M8 4h8v4.5a4 4 0 0 1-8 0z"/><path d="M8 5.5H5.2v1.8a3.2 3.2 0 0 0 3.2 3.2M16 5.5h2.8v1.8a3.2 3.2 0 0 1-3.2 3.2"/><path d="M12 12.5V16M9.5 20h5M10.5 20v-2.5h3V20"/>',
   mail:'<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 7 12 13l8.4-6"/>',
+  spark:'<path d="M12 3.4 13.7 9l5.6 1.6-5.6 1.6L12 17.8 10.3 12.2 4.7 10.6 10.3 9z"/><path d="M18.6 16.4l.7 2.2 2.2.7-2.2.7-.7 2.2-.7-2.2-2.2-.7 2.2-.7z"/>',
   shield:'<path d="M12 3.5 19 6v5.5c0 4-2.9 7-7 9-4.1-2-7-5-7-9V6z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/>'
 };
 function iconSvg(key) {
@@ -134,7 +137,7 @@ function buildNav(items, container) {
   navHandler = show; window.addEventListener("hashchange", show); show();
 }
 
-const STUDENT_NAV = [["s-home","الرئيسية","home"],["s-posts","المنشورات","stories"],["s-lectures","المحاضرات","video"],["s-videos","الفيديوهات","video"],["s-exams","الامتحانات","exam"],["s-homework","الواجبات","homework"],["s-stories","قصص","stories"],["s-results","درجاتي ونتائجي","results"],["s-certs","شهاداتي","certs"],["s-notifs","الإشعارات","notifs"],["s-schedule","المواعيد","schedule"],["s-profile","الملف الشخصي","profile"],["s-contact","التواصل مع الإدارة","contact"]];
+const STUDENT_NAV = [["s-home","الرئيسية","home"],["s-posts","المنشورات","stories"],["s-lectures","المحاضرات","video"],["s-videos","الفيديوهات","video"],["s-assistant","مساعد بكالوريا اليوم","spark"],["s-exams","الامتحانات","exam"],["s-homework","الواجبات","homework"],["s-stories","قصص","stories"],["s-profile","الملف الشخصي","profile"],["s-contact","التواصل مع الإدارة","contact"]];
 const ADMIN_NAV = [["a-dashboard","الإحصائيات","results"],["a-students","إدارة الطلاب","users"],["a-posts","المنشورات","stories"],["a-content","المحاضرات والملفات","folder"],["a-videos","الفيديوهات","video"],["a-homework","الواجبات","homework"],["a-exams","الامتحانات وبنك الأسئلة","exam"],["a-stories","القصص","stories"],["a-notifs","الإشعارات","notifs"],["a-results","النتائج","results"],["a-rewards","الإنجازات والشهادات والترتيب","trophy"],["a-messages","الرسائل وبيانات التواصل","mail"],["a-admins","إدارة الأدمن","shield"]];
 
 // ---------- validation ----------
@@ -152,18 +155,26 @@ const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 function validateRegister(f) {
   const g = id => $("#" + id, f);
-  const v = { name:g("r-name").value.trim(), email:g("r-email").value.trim(), phone:g("r-phone").value, parent:g("r-parent").value, grade:g("r-grade").value, pass:g("r-pass").value, pass2:g("r-pass2").value };
-  const res = [
-    fieldError(g("r-name"), v.name.split(/\s+/).filter(Boolean).length >= 3 ? "" : "اكتب الاسم الثلاثي على الأقل."),
-    fieldError(g("r-email"), emailOk(v.email) ? "" : "اكتب بريدًا إلكترونيًا صحيحًا."),
-    fieldError(g("r-phone"), phoneOk(v.phone) ? "" : "اكتب رقم هاتف مصري صحيحًا من 11 رقمًا."),
-    fieldError(g("r-parent"), !phoneOk(v.parent) ? "اكتب رقم هاتف ولي الأمر صحيحًا من 11 رقمًا." : (v.parent.replace(/\D/g,"") === v.phone.replace(/\D/g,"") ? "رقم ولي الأمر يجب أن يختلف عن رقمك." : "")),
-    fieldError(g("r-grade"), SECTIONS[v.grade] ? "" : "اختر القسم."),
-    fieldError(g("r-pass"), v.pass.length >= 8 && /[A-Za-z\u0600-\u06FF]/.test(v.pass) && /\d/.test(v.pass) ? "" : "8 أحرف على الأقل، وتحتوي على حروف وأرقام."),
-    fieldError(g("r-pass2"), v.pass === v.pass2 ? "" : "كلمتا المرور غير متطابقتين.")
+  const el = { name:g("r-name"), email:g("r-email"), phone:g("r-phone"), parent:g("r-parent"), grade:g("r-grade"), subject:g("r-subject"), lang:g("r-lang"), pass:g("r-pass"), pass2:g("r-pass2") };
+  const v = {
+    name: el.name.value.trim(), email: el.email.value.trim(), phone: el.phone.value, parent: el.parent.value,
+    grade: el.grade.value, subject: el.subject ? el.subject.value : "", language: el.lang ? el.lang.value : "",
+    pass: el.pass.value, pass2: el.pass2.value
+  };
+  const checks = [
+    [el.name, v.name.split(/\s+/).filter(Boolean).length >= 3 ? "" : "اكتب الاسم الثلاثي على الأقل."],
+    [el.email, emailOk(v.email) ? "" : "اكتب بريدًا إلكترونيًا صحيحًا."],
+    [el.phone, phoneOk(v.phone) ? "" : "اكتب رقم هاتف مصري صحيحًا من 11 رقمًا."],
+    [el.parent, !phoneOk(v.parent) ? "اكتب رقم هاتف ولي الأمر صحيحًا من 11 رقمًا." : (v.parent.replace(/\D/g,"") === v.phone.replace(/\D/g,"") ? "رقم ولي الأمر يجب أن يختلف عن رقمك." : "")],
+    [el.grade, SECTIONS[v.grade] ? "" : "اختار القسم."],
+    [el.subject, v.subject ? "" : "اختار المادة الرابعة."],
+    [el.lang, v.subject === "second_lang" && !v.language ? "اختار اللغة الثانية." : ""],
+    [el.pass, v.pass.length >= 8 && /[A-Za-z\u0600-\u06FF]/.test(v.pass) && /\d/.test(v.pass) ? "" : "8 أحرف على الأقل، وتحتوي على حروف وأرقام."],
+    [el.pass2, v.pass === v.pass2 ? "" : "كلمتا المرور غير متطابقتين."]
   ];
-  const firstBad = res.indexOf(false);
-  if (firstBad >= 0) { $$("input,select", f)[firstBad].focus(); return null; }
+  let firstBad = null;
+  checks.forEach(([node, msg]) => { if (node && !fieldError(node, msg) && !firstBad) firstBad = node; });
+  if (firstBad) { firstBad.focus(); return null; }
   return v;
 }
 
@@ -236,6 +247,31 @@ function initGuestUI() {
     notice(an, "إذا كان هذا البريد مسجلًا، ستصلك رسالة لاستعادة كلمة المرور.", "success");
   });
 
+  // المادة الرابعة بتتغير مع القسم، واللغة بتظهر بس لو اختار «لغة ثانية»
+  const regGrade = $("#r-grade"), regSubject = $("#r-subject"), regLangWrap = $("#r-lang-wrap");
+  function fillRegSubjects() {
+    const g = regGrade ? regGrade.value : "";
+    const opts = specialtyChoices(g);
+    if (regSubject) {
+      regSubject.innerHTML = "";
+      const first = document.createElement("option");
+      first.value = ""; first.textContent = opts.length ? "اختار المادة" : "اختار القسم الأول";
+      regSubject.append(first);
+      opts.forEach(o => { const op = document.createElement("option"); op.value = o.key; op.textContent = o.name; regSubject.append(op); });
+    }
+    const hint = $("#r-subject-hint");
+    if (hint) hint.textContent = opts.length
+      ? "المواد المتاحة في " + SECTIONS[g] + ": " + opts.map(o => o.name).join(" أو ")
+      : "اختار قسمك وهتظهر المواد المتاحة ليك.";
+    syncRegLang();
+  }
+  function syncRegLang() {
+    if (regLangWrap) regLangWrap.hidden = !regSubject || regSubject.value !== "second_lang";
+  }
+  if (regGrade) regGrade.addEventListener("change", fillRegSubjects);
+  if (regSubject) regSubject.addEventListener("change", syncRegLang);
+  fillRegSubjects();
+
   $("#registerForm").addEventListener("submit", async e => {
     e.preventDefault(); notice(an, "");
     const v = validateRegister(e.target); if (!v) return;
@@ -249,7 +285,8 @@ function initGuestUI() {
       // الدور والصلاحيات تُفرض من Security Rules في المرحلة 2، لا من هنا.
       await fb.F.setDoc(fb.F.doc(fb.db, "users", cred.user.uid), {
         fullName: v.name, email: v.email, studentPhone: v.phone.replace(/\D/g, ""), parentPhone: v.parent.replace(/\D/g, ""),
-        grade: v.grade, role: "student", status: "active", createdAt: fb.F.serverTimestamp()
+        grade: v.grade, subject: v.subject, language: v.subject === "second_lang" ? v.language : "",
+        role: "student", status: "active", createdAt: fb.F.serverTimestamp()
       });
       await fb.A.sendEmailVerification(cred.user);
       notice(an, "تم إنشاء الحساب. افتح رسالة التأكيد في بريدك ثم ارجع واضغط «أكدت بريدي».", "success");
@@ -301,17 +338,34 @@ function showProfileFix(fb, user) {
     '<div class="field"><label for="fx-grade">القسم الدراسي</label><select id="fx-grade" required><option value="">اختر القسم</option>' +
     Object.keys(SECTIONS).map(k => '<option value="' + k + '">' + SECTIONS[k] + '</option>').join("") +
     '</select><div class="err" id="fx-grade-err"></div></div>' +
+    '<div class="field"><label for="fx-subject">المادة الرابعة</label><select id="fx-subject" required><option value="">اختار القسم الأول</option></select><div class="err" id="fx-subject-err"></div></div>' +
+    '<div class="field" id="fx-lang-wrap" hidden><label for="fx-lang">اللغة الثانية</label><select id="fx-lang"><option value="">اختار اللغة</option><option value="german">الألمانية</option><option value="french">الفرنساوي</option></select><div class="err" id="fx-lang-err"></div></div>' +
     '<button class="btn" type="submit">حفظ ومتابعة</button></form>');
   const form = v.querySelector("#fixForm"), n = v.querySelector("#fx-name"), ph = v.querySelector("#fx-phone"),
-        pa = v.querySelector("#fx-parent"), g = v.querySelector("#fx-grade"), note = v.querySelector("#fxNotice");
+        pa = v.querySelector("#fx-parent"), g = v.querySelector("#fx-grade"), note = v.querySelector("#fxNotice"),
+        fsub = v.querySelector("#fx-subject"), flang = v.querySelector("#fx-lang"), flangWrap = v.querySelector("#fx-lang-wrap");
   if (!n.value) n.value = user.displayName || "";
+  function fillFixSubjects() {
+    const opts = specialtyChoices(g.value);
+    fsub.innerHTML = "";
+    const first = document.createElement("option");
+    first.value = ""; first.textContent = opts.length ? "اختار المادة" : "اختار القسم الأول";
+    fsub.append(first);
+    opts.forEach(o => { const op = document.createElement("option"); op.value = o.key; op.textContent = o.name; fsub.append(op); });
+    flangWrap.hidden = fsub.value !== "second_lang";
+  }
+  g.addEventListener("change", fillFixSubjects);
+  fsub.addEventListener("change", () => { flangWrap.hidden = fsub.value !== "second_lang"; });
+  fillFixSubjects();
   form.onsubmit = async e => {
     e.preventDefault(); notice(note, "");
     const ok = [
       fieldError(n, n.value.trim().split(/\s+/).filter(Boolean).length >= 3 ? "" : "اكتب الاسم الثلاثي على الأقل."),
       fieldError(ph, phoneOk(ph.value) ? "" : "اكتب رقم هاتف مصري صحيحًا من 11 رقمًا."),
       fieldError(pa, phoneOk(pa.value) ? "" : "اكتب رقم ولي الأمر صحيحًا من 11 رقمًا."),
-      fieldError(g, SECTIONS[g.value] ? "" : "اختر القسم.")
+      fieldError(g, SECTIONS[g.value] ? "" : "اختر القسم."),
+      fieldError(fsub, fsub.value ? "" : "اختار المادة الرابعة."),
+      fieldError(flang, fsub.value === "second_lang" && !flang.value ? "اختار اللغة الثانية." : "")
     ];
     if (ok.includes(false)) return;
     const btn = e.submitter || form.querySelector('button[type="submit"]');
@@ -320,7 +374,8 @@ function showProfileFix(fb, user) {
       await fb.F.setDoc(fb.F.doc(fb.db, "users", user.uid), {
         fullName: n.value.trim(), email: user.email || "",
         studentPhone: ph.value.replace(/\D/g, ""), parentPhone: pa.value.replace(/\D/g, ""),
-        grade: g.value, role: "student", status: "active", createdAt: fb.F.serverTimestamp()
+        grade: g.value, subject: fsub.value, language: fsub.value === "second_lang" ? flang.value : "",
+        role: "student", status: "active", createdAt: fb.F.serverTimestamp()
       });
       notice(note, "تم الحفظ. جارٍ فتح حسابك...", "success");
       await renderStudentState(fb, user);
@@ -382,11 +437,13 @@ async function renderStudentState(fb, user) {
 
   const name = data.fullName || user.displayName || "";
   const ht = $("#homeTitle"); if (ht) ht.textContent = name ? `أهلًا ${name.split(" ")[0]}` : "أهلًا";
-  const hg = $("#homeGrade"); if (hg) hg.textContent = SECTIONS[data.grade] || "";
+  const hg = $("#homeGrade");
+  if (hg) hg.textContent = (SECTIONS[data.grade] || "") + (data.subject ? " · " + subjectName(data.subject, data.language) : "");
+  renderHomeSubjects(data);
   const dl = $("#profData");
   if (dl) {
     dl.innerHTML = "";
-    [["الاسم", name], ["البريد الإلكتروني", user.email], ["هاتف الطالب", data.studentPhone], ["هاتف ولي الأمر", data.parentPhone], ["القسم", SECTIONS[data.grade]]].forEach(([k, v]) => {
+    [["الاسم", name], ["البريد الإلكتروني", user.email], ["هاتف الطالب", data.studentPhone], ["هاتف ولي الأمر", data.parentPhone], ["القسم", SECTIONS[data.grade]], ["المادة الرابعة", subjectName(data.subject, data.language) || "—"]].forEach(([k, v]) => {
       const dt = document.createElement("dt"), dd = document.createElement("dd");
       dt.textContent = k; dt.style.fontWeight = "700"; dd.textContent = v || "—"; dd.style.marginInlineStart = "0"; dd.style.marginBottom = ".6rem";
       dl.append(dt, dd);
@@ -404,20 +461,84 @@ async function renderStudentState(fb, user) {
     safe("posts", () => initStudentPosts(fb, user, data, helpers));
     safe("extras", () => initStudentExtras(fb, user, data, helpers));
     safe("exams", () => initStudentExams(fb, user, data, helpers));
+    safe("assistant", () => initStudentAssistant(fb, user, data, helpers));
+  }
+}
+
+// مواد الطالب الأربعة في الرئيسية
+function renderHomeSubjects(data) {
+  const box = $("#homeSubjects");
+  if (!box) return;
+  const list = mySubjects(data.grade, data.subject, data.language);
+  box.innerHTML = "";
+  list.forEach((sub, i) => {
+    const card = document.createElement("article");
+    card.className = "card subject-card";
+    const img = document.createElement("img");
+    img.className = "subject-cover";
+    img.src = subjectImage(sub.key);
+    img.alt = "";
+    img.loading = "lazy";
+    img.width = 720; img.height = 480;
+    const badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = i < 3 ? "مادة أساسية" : "مادة التخصص";
+    const h = document.createElement("h3");
+    h.textContent = sub.name;
+    const p = document.createElement("p");
+    p.className = "muted";
+    p.textContent = "محاضرات · فيديوهات · امتحانات · واجبات";
+    const go = document.createElement("button");
+    go.type = "button"; go.className = "btn ghost"; go.textContent = "المحاضرات";
+    go.onclick = () => { location.hash = "#s-lectures"; };
+    card.append(img, badge, h, p, go);
+    box.append(card);
+  });
+  if (!list.length) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = "اختار قسمك من الملف الشخصي عشان تظهر موادك.";
+    box.append(p);
   }
 }
 
 function bindProfile(fb, user, data) {
   const pn = $("#profNotice");
   $("#p-name").value = data.fullName || ""; $("#p-phone").value = data.studentPhone || ""; $("#p-parent").value = data.parentPhone || "";
+
+  // المادة الرابعة + اللغة
+  const pSubj = $("#p-subject"), pLangWrap = $("#p-lang-wrap"), pLang = $("#p-lang");
+  function fillProfileSubjects(current) {
+    if (!pSubj) return;
+    const opts = specialtyChoices(data.grade);
+    pSubj.innerHTML = "";
+    const first = document.createElement("option");
+    first.value = ""; first.textContent = opts.length ? "اختار المادة" : "مفيش مواد متاحة";
+    pSubj.append(first);
+    opts.forEach(o => { const op = document.createElement("option"); op.value = o.key; op.textContent = o.name; pSubj.append(op); });
+    pSubj.value = current || "";
+    syncProfileLang();
+  }
+  function syncProfileLang() {
+    if (pLangWrap) pLangWrap.hidden = !pSubj || pSubj.value !== "second_lang";
+    if (pLang) pLang.value = data.language || "";
+  }
+  if (pSubj) pSubj.addEventListener("change", syncProfileLang);
+  fillProfileSubjects(data.subject || "");
   $("#profileForm").onsubmit = async e => {
     e.preventDefault(); notice(pn, "");
     const n = $("#p-name"), p = $("#p-phone"), q = $("#p-parent");
     const ok = [fieldError(n, n.value.trim().split(/\s+/).length >= 3 ? "" : "اكتب الاسم الثلاثي على الأقل."), fieldError(p, phoneOk(p.value) ? "" : "رقم غير صحيح."), fieldError(q, phoneOk(q.value) ? "" : "رقم غير صحيح.")];
+    if (pSubj) ok.push(fieldError(pSubj, pSubj.value ? "" : "اختار المادة الرابعة."));
+    if (pLang) ok.push(fieldError(pLang, pSubj && pSubj.value === "second_lang" && !pLang.value ? "اختار اللغة الثانية." : ""));
     if (ok.includes(false)) return;
+    const newSubject = pSubj ? pSubj.value : (data.subject || "");
+    const newLang = newSubject === "second_lang" ? (pLang ? pLang.value : "") : "";
     try {
-      await fb.F.updateDoc(fb.F.doc(fb.db, "users", user.uid), { fullName: n.value.trim(), studentPhone: p.value.replace(/\D/g, ""), parentPhone: q.value.replace(/\D/g, "") });
+      await fb.F.updateDoc(fb.F.doc(fb.db, "users", user.uid), { fullName: n.value.trim(), studentPhone: p.value.replace(/\D/g, ""), parentPhone: q.value.replace(/\D/g, ""), subject: newSubject, language: newLang });
       await fb.A.updateProfile(user, { displayName: n.value.trim() });
+      data.subject = newSubject; data.language = newLang;
+      renderHomeSubjects(data);
       $("#homeTitle").textContent = "أهلًا " + n.value.trim().split(" ")[0];
       notice(pn, "تم حفظ البيانات.", "success");
     } catch (err) { notice(pn, errMsg(err)); }
@@ -453,14 +574,37 @@ function initAdminLogin() {
     finally { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || "دخول"; } }
   });
 }
-const helpers = { $, $$, notice, fieldError, errMsg, logActivity, SECTIONS, phoneOk, notifyStudents };
+// تعبئة قائمة «المادة» حسب القسم المختار (لوحة التحكم)
+function fillSubjectSelect(sel, grade, current, allLabel) {
+  if (!sel) return;
+  const opts = grade && grade !== "all" ? specialtyChoices(grade) : [];
+  sel.innerHTML = "";
+  const first = document.createElement("option");
+  first.value = ""; first.textContent = allLabel || "كل المواد"; sel.append(first);
+  opts.forEach(o => { const op = document.createElement("option"); op.value = o.key; op.textContent = o.name; sel.append(op); });
+  sel.value = (current && opts.some(o => o.key === current)) ? current : "";
+}
+
+// ربط كل «قسم» في لوحة التحكم بقائمة «المادة» بتاعته
+function wireSubjectSelects() {
+  [["lc-grade","lc-subject"],["vd-grade","vd-subject"],["hw-grade","hw-subject"],["ex-grade","ex-subject"],
+   ["st-aud","st-subject"],["nt-aud","nt-subject"],["up-aud","up-subject"]].forEach(([gid, sid]) => {
+    const ge = $("#" + gid), se = $("#" + sid);
+    if (!ge || !se || se.dataset.wired) return;
+    se.dataset.wired = "1";
+    ge.addEventListener("change", () => fillSubjectSelect(se, ge.value, "", "كل المواد"));
+    fillSubjectSelect(se, ge.value, "", "كل المواد");
+  });
+}
+
+const helpers = { $, $$, notice, fieldError, errMsg, logActivity, SECTIONS, phoneOk, notifyStudents, SUBJECTS, subjectName, mySubjects, specialtyChoices, fillSubjectSelect };
 
 // إشعار الطلبة: بيتكتب في مجموعة notifications بنفس نظام الجمهور (كل الطلبة أو صف)، فالطالب المستهدف يلاقيه في سجل إشعاراته
 async function notifyStudents(fb, n = {}) {
   if (!fb || !n.title) return;
   try {
     await fb.F.addDoc(fb.F.collection(fb.db, "notifications"), {
-      title: n.title, body: n.body || "", target: n.target || "all",
+      title: n.title, body: n.body || "", target: n.target || "all", subject: n.subject || "",
       kind: n.kind || "general", refId: n.refId || "", auto: true,
       createdBy: fb.auth.currentUser ? fb.auth.currentUser.uid : "",
       createdAt: fb.F.serverTimestamp()
@@ -509,6 +653,7 @@ async function renderAdminState(fb, user) {
   // القائمة الأول: لو قسم وقع، باقي الأقسام تفضل شغالة
   buildNav(items, view);
   const safe = (label, fn) => { try { fn(); } catch (e) { console.error(label, e); } };
+  safe("subjects", () => wireSubjectSelects());
   safe("stats", () => { loadStats(fb, hasP("students"), hasP("content"), hasP("homework"), hasP("exams") || hasP("results"), hasP("results")).catch(e => console.error(e)); });
   if (!initedAdmins.has(user.uid)) {
     initedAdmins.add(user.uid);

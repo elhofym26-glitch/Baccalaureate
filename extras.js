@@ -8,7 +8,7 @@ const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag)
 const fmt = ts => ts && ts.toDate ? ts.toDate().toLocaleString("ar-EG") : "";
 const safeUrl = u => { try { const x = new URL(u); return x.protocol === "https:" ? x.href : ""; } catch { return ""; } };
 // الجمهور: كل عنصر ليه aud = "all" أو مفتاح صف. العناصر القديمة من غير aud بتظهر لكل الطلبة.
-const audOk = (i, g) => !i.aud || i.aud === "all" || i.aud === g;
+const audOk = (i, g, sub) => (!i.aud || i.aud === "all" || i.aud === g) && (!i.subject || !sub || i.subject === sub);
 const audLabel = (a, G) => (!a || a === "all") ? "لكل الطلبة" : "لصف: " + (G[a] || a);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -40,7 +40,7 @@ const earned = (a, s) => !!s && ({ done: s.done, passed: s.passed, avg: s.avgPct
 /* ================= الطالب ================= */
 export function initStudentExtras(fb, user, data, h) {
   const { F, db } = fb, { $, notice, errMsg, SECTIONS } = h;
-  const grade = data.grade;
+  const grade = data.grade, subject = data.subject || "";
   const sorted = arr => arr.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 
 
@@ -50,7 +50,7 @@ export function initStudentExtras(fb, user, data, h) {
     if (!box) return;
     try {
       const snap = await F.getDocs(F.query(F.collection(db, "library"), F.where("published", "==", true)));
-      const rows = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(i => i.category === STORIES_CAT).filter(i => audOk(i, grade))
+      const rows = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(i => i.category === STORIES_CAT).filter(i => audOk(i, grade, subject))
         .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
       box.innerHTML = "";
       if (!rows.length) { box.append(el("p", { className: "empty" }, "لا توجد قصص منشورة حتى الآن.")); return; }
@@ -73,13 +73,13 @@ export function initStudentExtras(fb, user, data, h) {
   (() => {
     const box = $("#ntList"), home = $("#homeNotifs"), devState = $("#ntDeviceState"), devBtn = $("#ntEnable");
     if (!box) return;
-    const seenKey = "kawkab.seenNotifs";
+    const seenKey = "bacctoday.seenNotifs";
     const seenNow = () => { try { return new Set(JSON.parse(localStorage.getItem(seenKey) || "[]")); } catch { return new Set(); } };
     const saveSeen = s => { try { localStorage.setItem(seenKey, JSON.stringify(Array.from(s).slice(-300))); } catch {} };
     let items = [], known = null;
 
     function badge(n) {
-      const a = document.querySelector('#navList a[href="#s-notifs"]');
+      const a = document.querySelector('#navList a[href="#s-home"]');
       if (!a) return;
       let b = a.querySelector(".badge");
       if (!n) { if (b) b.remove(); return; }
@@ -95,7 +95,7 @@ export function initStudentExtras(fb, user, data, h) {
       items.forEach(n => box.append(el("article", { className: "card" },
         el("h3", {}, n.title), s.has(n.id) ? "" : el("span", { className: "badge" }, "جديد"),
         el("p", { style: "white-space:pre-wrap" }, n.body || ""),
-        el("p", { className: "muted" }, fmt(n.createdAt) + (n.target === "all" ? "" : " | لصفك")))));
+        el("p", { className: "muted" }, fmt(n.createdAt) + (n.target === "all" ? "" : " | لقسمك")))));
       if (home) {
         home.className = ""; home.innerHTML = "";
         if (!items.length) home.textContent = "لا توجد إشعارات حاليًا.";
@@ -108,7 +108,7 @@ export function initStudentExtras(fb, user, data, h) {
     async function deviceNotify(title, body) {
       try {
         if (!("Notification" in window) || Notification.permission !== "granted") return;
-        const opts = { body: String(body || "").slice(0, 120), icon: "assets/logo-128.png", badge: "assets/logo-128.png", tag: "kawkab-notif" };
+        const opts = { body: String(body || "").slice(0, 120), icon: "assets/logo-128.png", badge: "assets/logo-128.png", tag: "bacctoday-notif" };
         const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
         if (reg && reg.showNotification) await reg.showNotification(title, opts);
         else new Notification(title, opts);
@@ -120,7 +120,7 @@ export function initStudentExtras(fb, user, data, h) {
         const [a, b] = await Promise.all([
           F.getDocs(F.query(F.collection(db, "notifications"), F.where("target", "==", "all"))),
           F.getDocs(F.query(F.collection(db, "notifications"), F.where("target", "==", grade)))]);
-        items = sorted([...a.docs, ...b.docs].map(d => ({ id: d.id, ...d.data() })));
+        items = sorted([...a.docs, ...b.docs].map(d => ({ id: d.id, ...d.data() })).filter(n => !n.subject || !subject || n.subject === subject));
         if (!first && known) items.filter(n => !known.has(n.id)).slice(0, 3).forEach(n => deviceNotify(n.title, n.body || ""));
         known = new Set(items.map(n => n.id));
         paint();
@@ -138,15 +138,15 @@ export function initStudentExtras(fb, user, data, h) {
       devBtn.onclick = async () => {
         try { await Notification.requestPermission(); } catch (e) {}
         syncDev();
-        if ("Notification" in window && Notification.permission === "granted") deviceNotify("إشعارات كوكب البكالوريا شغالة", "من هنا هتوصلك تنبيهات الجديد.");
+        if ("Notification" in window && Notification.permission === "granted") deviceNotify("إشعارات بكالوريا اليوم شغالة", "من هنا هتوصلك تنبيهات الجديد.");
       };
     }
 
     // الإشعارات بتتقري من جديد كل دقيقتين (والصفحة مفتوحة) عشان الجديد يوصل من غير إعادة تحميل
     setInterval(() => { if (!document.hidden) load(false); }, 120000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) load(false); });
-    window.addEventListener("hashchange", () => { if (location.hash === "#s-notifs") markSeen(); });
-    load(true).then(() => { if (location.hash === "#s-notifs") markSeen(); });
+    window.addEventListener("hashchange", () => { if (location.hash === "#s-home" || !location.hash) markSeen(); });
+    load(true).then(() => { if (location.hash === "#s-home" || !location.hash) markSeen(); });
   })();
 
   // --- الإنجازات والشهادات والترتيب ---
@@ -187,7 +187,7 @@ export function initStudentExtras(fb, user, data, h) {
   function cert(r) {
     const w = window.open("", "_blank"); if (!w) return notice($("#ctNote"), "اسمح بالنوافذ المنبثقة لطباعة الشهادة.");
     const date = new Date().toLocaleDateString("ar-EG");
-    w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>شهادة</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap"><style>.k{font-family:\"Aref Ruqaa\",serif;font-size:34px;color:#1b3a6b;margin:6px 0}body{font-family:Cairo,Tahoma,sans-serif;text-align:center;padding:40px}.p{border:8px double #1b3a6b;padding:60px 30px;max-width:800px;margin:auto}h1{color:#1b3a6b;font-size:42px}h2{font-size:34px;margin:30px 0}p{font-size:20px}</style></head><body><div class="p"><img src="${esc((document.querySelector("[data-brand=logo]") || {}).src || "")}" alt="" style="height:90px"><div class="k">كوكب البكالوريا</div><h1>شهادة تقدير</h1><p>تشهد منصة كوكب البكالوريا بأن الطالب</p><h2>${esc(data.fullName || "")}</h2><p>${esc(SECTIONS[grade] || "")}</p><p>قد حصل على: ${esc(r.title)}</p>${r.text ? `<p>${esc(r.text)}</p>` : ""}<p>التاريخ: ${esc(date)}</p></div><script>window.onload=function(){window.print()}<\/script></body></html>`);
+    w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>شهادة</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap"><style>.k{font-family:\"Aref Ruqaa\",serif;font-size:34px;color:#1b3a6b;margin:6px 0}body{font-family:Cairo,Tahoma,sans-serif;text-align:center;padding:40px}.p{border:8px double #1b3a6b;padding:60px 30px;max-width:800px;margin:auto}h1{color:#1b3a6b;font-size:42px}h2{font-size:34px;margin:30px 0}p{font-size:20px}</style></head><body><div class="p"><img src="${esc((document.querySelector("[data-brand=logo]") || {}).src || "")}" alt="" style="height:90px"><div class="k">بكالوريا اليوم</div><h1>شهادة تقدير</h1><p>تشهد منصة بكالوريا اليوم بأن الطالب</p><h2>${esc(data.fullName || "")}</h2><p>${esc(SECTIONS[grade] || "")}</p><p>قد حصل على: ${esc(r.title)}</p>${r.text ? `<p>${esc(r.text)}</p>` : ""}<p>التاريخ: ${esc(date)}</p></div><script>window.onload=function(){window.print()}<\/script></body></html>`);
     w.document.close();
   }
   function renderRank(s) {
@@ -255,8 +255,8 @@ export function initStudentExtras(fb, user, data, h) {
 // =====================================================================
 const UPLOAD = {
   cloud: "wydjfqec",         // اسم الحساب على كلاوديناري (Cloud name)
-  preset: "kawkab_admin",    // اسم الـ unsigned upload preset (اعمله في Cloudinary)
-  folder: "kawkab",
+  preset: "baccalaureate_admin",    // اسم الـ unsigned upload preset (اعمله في Cloudinary)
+  folder: "baccalaureate-today",
   limits: { image: 10, raw: 10, video: 100 }   // ميجابايت، حدود الخطة المجانية
 };
 
@@ -361,21 +361,21 @@ function initAdminUploader(fb, perms, h) {
       const out = await uploadToCloudinary(chosen, p => { bar.style.width = p + "%"; });
       const sect = sectIn.value, body = bodyIn.value.trim();
       if (sect === "notifs") {
-        await F.addDoc(F.collection(db, "notifications"), { title, body: body || title, url: out.secure_url, target: $("#up-aud").value || "all", createdBy: fb.auth.currentUser.uid, createdAt: F.serverTimestamp() });
+        await F.addDoc(F.collection(db, "notifications"), { title, body: body || title, url: out.secure_url, target: $("#up-aud").value || "all", subject: $("#up-subject") ? ($("#up-subject").value || "") : "", createdBy: fb.auth.currentUser.uid, createdAt: F.serverTimestamp() });
       } else if (sect === "videos") {
         // فيديو: بينزل في قسم الفيديوهات على طول، والطالب بيتفرّج عليه جوه المنصة
         const mod = await import("./videos.js");
         await mod.createVideoFromUpload(fb, {
-          title, description: body, grade: $("#up-aud").value || "all", out,
+          title, description: body, grade: $("#up-aud").value || "all", subject: $("#up-subject") ? ($("#up-subject").value || "") : "", out,
           notify: n => notifyStudents(fb, n)
         });
       } else {
         await F.addDoc(F.collection(db, "library"), {
           title, category: STORIES_CAT,
-          body, url: out.secure_url, aud: $("#up-aud").value || "all", published: true, createdAt: F.serverTimestamp()
+          body, url: out.secure_url, aud: $("#up-aud").value || "all", subject: $("#up-subject") ? ($("#up-subject").value || "") : "", published: true, createdAt: F.serverTimestamp()
         });
         // القصة الجديدة توصل للطلبة المستهدفين كإشعار على طول
-        await notifyStudents(fb, { title: "قصة جديدة: " + title, body, target: $("#up-aud").value || "all", kind: "story" });
+        await notifyStudents(fb, { title: "قصة جديدة: " + title, body, target: $("#up-aud").value || "all", subject: $("#up-subject") ? ($("#up-subject").value || "") : "", kind: "story" });
       }
       notice(note, "تم النشر.", "success");
       setTimeout(close, 900);
@@ -442,15 +442,15 @@ export function initAdminExtras(fb, perms, h) {
   // القصص (نفس مجموعة المكتبة بعلامة قسم "قصص"، فمش محتاجة قواعد جديدة)
   gate(perms.library, "#stPanel", "#stNoPerm", () => {
     crud({ coll: "library", label: "قصة", filter: i => i.category === STORIES_CAT, form: $("#stForm"), cancel: $("#stCancel"), note: $("#stNote"), list: $("#stAdminList"),
-      getData() { const t = $("#st-title").value.trim(), b = $("#st-body").value.trim(), u = $("#st-url").value.trim(); if (!t) return "اكتب عنوان القصة."; if (!b && !u) return "اكتب نص القصة أو ضع رابطًا."; if (u && !safeUrl(u)) return "الرابط لازم يبدأ بـ https://"; return { title: t, category: STORIES_CAT, body: b, url: u, aud: $("#st-aud").value || "all", published: $("#st-pub").checked }; },
-      fill(i) { $("#st-title").value = i.title; $("#st-body").value = i.body || ""; $("#st-url").value = i.url || ""; $("#st-aud").value = i.aud || "all"; $("#st-pub").checked = !!i.published; },
+      getData() { const t = $("#st-title").value.trim(), b = $("#st-body").value.trim(), u = $("#st-url").value.trim(); if (!t) return "اكتب عنوان القصة."; if (!b && !u) return "اكتب نص القصة أو ضع رابطًا."; if (u && !safeUrl(u)) return "الرابط لازم يبدأ بـ https://"; return { title: t, category: STORIES_CAT, body: b, url: u, aud: $("#st-aud").value || "all", subject: $("#st-subject") ? ($("#st-subject").value || "") : "", published: $("#st-pub").checked }; },
+      fill(i) { $("#st-title").value = i.title; $("#st-body").value = i.body || ""; $("#st-url").value = i.url || ""; $("#st-aud").value = i.aud || "all"; if ($("#st-subject")) h.fillSubjectSelect($("#st-subject"), i.aud || "all", i.subject || "", "كل المواد"); $("#st-pub").checked = !!i.published; },
       card: i => [el("h3", {}, i.title), el("p", { className: "muted" }, (i.body || "").slice(0, 120)), el("span", { className: "badge" }, audLabel(i.aud, SECTIONS)), " ", el("span", { className: "badge" }, i.published ? "منشورة" : "مخفية"), mediaPreview(i.url)] });
   });
   // الإشعارات
   gate(perms.notifs, "#ntPanel", "#ntNoPerm", () => {
     crud({ coll: "notifications", label: "إشعار", form: $("#ntForm"), cancel: $("#ntCancel"), note: $("#ntNote"), list: $("#ntAdminList"),
-      getData() { const t = $("#nt-title").value.trim(); if (!t) return "اكتب عنوان الإشعار."; return { title: t, body: $("#nt-body").value.trim(), target: $("#nt-aud").value || "all", createdBy: fb.auth.currentUser.uid }; },
-      fill(i) { $("#nt-title").value = i.title; $("#nt-body").value = i.body || ""; $("#nt-aud").value = i.target || "all"; },
+      getData() { const t = $("#nt-title").value.trim(); if (!t) return "اكتب عنوان الإشعار."; return { title: t, body: $("#nt-body").value.trim(), target: $("#nt-aud").value || "all", subject: $("#nt-subject") ? ($("#nt-subject").value || "") : "", createdBy: fb.auth.currentUser.uid }; },
+      fill(i) { $("#nt-title").value = i.title; $("#nt-body").value = i.body || ""; $("#nt-aud").value = i.target || "all"; if ($("#nt-subject")) h.fillSubjectSelect($("#nt-subject"), i.target || "all", i.subject || "", "كل المواد"); },
       card: i => [el("h3", {}, i.title), el("p", {}, i.body || ""), el("span", { className: "badge" }, audLabel(i.target, SECTIONS)), mediaPreview(i.url)] });
   });
   // الإنجازات والشهادات والترتيب
@@ -509,7 +509,7 @@ const WM_COUNT = 42;
 
 export function protectNode(box, info = {}) {
   if (!box) return () => {};
-  const tag = [info.name, info.phone].filter(Boolean).join(" · ") || "كوكب البكالوريا";
+  const tag = [info.name, info.phone].filter(Boolean).join(" · ") || "بكالوريا اليوم";
   box.classList.add("protected");
   let wm = box.querySelector(":scope > .wm-layer");
   if (!wm) { wm = document.createElement("div"); wm.className = "wm-layer"; wm.setAttribute("aria-hidden", "true"); box.append(wm); }

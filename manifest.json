@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "كوكب البكالوريا",
-  "short_name": "كوكب البكالوريا",
+  "name": "بكالوريا اليوم",
+  "short_name": "بكالوريا اليوم",
   "description": "منصة مذاكرة لتانية بكالوريا: أقسام ومواد، ملخصات وشرح، امتحانات، مراجعة سريعة، ومساعد ذكي.",
   "lang": "ar",
   "dir": "rtl",
@@ -17,10 +17,22 @@
   "theme_color": "#0b1226",
   "icons": [
     {
-      "src": "icon-512.png.txt",
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>لوحة التحكم | كوكب البكالوريا</title>
+<title>لوحة التحكم | بكالوريا اليوم</title>
 <link rel="icon" href="assets/logo.png" type="image/png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#16344f">
@@ -18,7 +18,7 @@
 <a class="skip" href="#content">تخطي إلى المحتوى</a>
 <header class="topbar">
   <button class="btn ghost icon" id="menuBtn" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="drawer" hidden>☰</button>
-  <a class="brand" href="admin.html"><img data-brand="logo" src="assets/logo.png" alt="كوكب البكالوريا" class="logo-wide"><span class="calli calli-head">كوكب البكالوريا</span><span class="sr-only">لوحة التحكم</span></a>
+  <a class="brand" href="admin.html"><img data-brand="logo" src="assets/logo.png" alt="بكالوريا اليوم" class="logo-wide"><span class="calli calli-head">بكالوريا اليوم</span><span class="sr-only">لوحة التحكم</span></a>
   <span class="spacer"></span>
   <a class="btn ghost" id="siteLink" href="index.html" hidden>رجوع للموقع</a>
   <button class="btn ghost icon" id="themeBtn" type="button" aria-label="تبديل الوضع الفاتح والداكن">◐</button>
@@ -51,7 +51,7 @@
         <form id="studentFilters" class="card filters" role="search" novalidate>
           <div class="field"><label for="f-q">بحث بالاسم أو البريد</label><input id="f-q" type="search"></div>
           <div class="field"><label for="f-grade">القسم</label>
-            <select id="f-grade"><option value="">كل الأقسام</option><option value="health">طب وعلوم حياة</option><option value="eng">هندسة وعلوم حاسب</option><option value="business">إدارة أعمال</option><option value="arts">آداب وفنون</option></select></div>
+            <select id="f-grade"><option value="">كل الأقسام</option><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div>
           <div class="field"><label for="f-status">الحالة</label>
             <select id="f-status"><option value="">الكل</option><option value="active">نشط</option><option value="suspended">موقوف</option></select></div>
         </form>
@@ -67,7 +67,7 @@
           <div class="field"><label for="sd-phone">هاتف الطالب</label><input id="sd-phone" type="tel" dir="ltr" required><div class="err" id="sd-phone-err"></div></div>
           <div class="field"><label for="sd-parent">هاتف ولي الأمر</label><input id="sd-parent" type="tel" dir="ltr" required><div class="err" id="sd-parent-err"></div></div>
           <div class="field"><label for="sd-grade">القسم</label>
-            <select id="sd-grade"><option value="health">طب وعلوم حياة</option><option value="eng">هندسة وعلوم حاسب</option><option value="business">إدارة أعمال</option><option value="arts">آداب وفنون</option></select></div>
+            <select id="sd-grade"><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div>
           <p class="muted" id="sd-meta"></p>
           <div id="sdNotice" class="notice" role="status"></div>
           <div class="row-actions">
@@ -87,7 +87,8 @@
           <h2 id="lecFormTitle">إضافة محاضرة</h2>
           <div class="field"><label for="lc-title">العنوان</label><input id="lc-title" required><div class="err" id="lc-title-err"></div></div>
           <div class="field"><label for="lc-desc">الوصف</label><textarea id="lc-desc" rows="2"></textarea></div>
-          <div class="field"><label for="lc-grade">القسم المستهدف (مين يشوفها)</label><select id="lc-grade"><option value="health">طب وعلوم حياة</option><option value="eng">هندسة وعلوم حاسب</option><option value="business">إدارة أعمال</option><option value="arts">آداب وفنون</option></select><p class="muted">الطالب بيشوف محاضرات صفه بس.</p></div>
+          <div class="field"><label for="lc-grade">القسم المستهدف (مين يشوفها)</label><select id="lc-grade"><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select><p class="muted">الطالب بيشوف محاضرات صفه بس.</p></div>
+            <div class="field"><label for="lc-subject">المادة (اختياري)</label><select id="lc-subject"><option value="">كل المواد</option></select><p class="muted">سيبها «كل المواد» لو المحتوى لكل مواد القسم.</p></div>
           <div class="field"><label for="lc-type">نوع المحتوى</label><select id="lc-type"><option value="youtube">فيديو YouTube</option><option value="video">رابط فيديو آخر</option><option value="pdf">ملف PDF / مذكرة (رابط)</option><option value="image">صورة (رابط)</option><option value="note">شرح مكتوب</option></select></div>
           <div class="field" id="lc-url-wrap"><label for="lc-url">الرابط (https://)</label><input id="lc-url" type="url" dir="ltr"><div class="err" id="lc-url-err"></div></div>
           <div class="field"><label for="lc-body">شرح مكتوب / ملاحظات</label><textarea id="lc-body" rows="4"></textarea></div>
@@ -122,7 +123,8 @@
           <h2 id="vdDialogTitle">ارفع فيديو</h2>
           <div class="field"><label for="vd-file">الفيديو من موبايلك (حتى ١٠٠ ميجا)</label><input id="vd-file" type="file" accept="video/*" class="file-input"><p class="muted up-state" id="vd-file-state"></p></div>
           <div class="field"><label for="vd-title">العنوان</label><input id="vd-title" maxlength="120" required><div class="err" id="vd-title-err"></div></div>
-          <div class="field"><label for="vd-grade">مين يشوفه؟</label><select id="vd-grade"><option value="all">كل الطلبة</option><option value="health">طب وعلوم حياة</option><option value="eng">هندسة وعلوم حاسب</option><option value="business">إدارة أعمال</option><option value="arts">آداب وفنون</option></select></div>
+          <div class="field"><label for="vd-grade">مين يشوفه؟</label><select id="vd-grade"><option value="all">كل الطلبة</option><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div>
+            <div class="field"><label for="vd-subject">المادة (اختياري)</label><select id="vd-subject"><option value="">كل المواد</option></select><p class="muted">سيبها «كل المواد» لو المحتوى لكل مواد القسم.</p></div>
           <div class="field"><label for="vd-yt">أو رابط YouTube (بدل الملف)</label><input id="vd-yt" type="url" dir="ltr" placeholder="https://youtu.be/..."><div class="err" id="vd-yt-err"></div><p class="muted">لو الفيديو أطول من ١٠٠ ميجا ارفعه على YouTube «غير مدرج» وحط الرابط هنا.</p></div>
           <div class="field"><label for="vd-desc">وصف (اختياري)</label><textarea id="vd-desc" rows="2"></textarea></div>
           <details>
@@ -161,7 +163,8 @@
           <h2 id="hwFormTitle">إضافة واجب</h2>
           <div class="field"><label for="hw-title">العنوان</label><input id="hw-title" required><div class="err" id="hw-title-err"></div></div>
           <div class="field"><label for="hw-desc">الوصف</label><textarea id="hw-desc" rows="2"></textarea></div>
-          <div class="field"><label for="hw-grade">القسم المستهدف (مين يشوفه)</label><select id="hw-grade"><option value="health">طب وعلوم حياة</option><option value="eng">هندسة وعلوم حاسب</option><option value="business">إدارة أعمال</option><option value="arts">آداب وفنون</option></select><p class="muted">الطالب بيشوف واجبات صفه بس.</p></div>
+          <div class="field"><label for="hw-grade">القسم المستهدف (مين يشوفه)</label><select id="hw-grade"><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select><p class="muted">الطالب بيشوف واجبات صفه بس.</p></div>
+            <div class="field"><label for="hw-subject">المادة (اختياري)</label><select id="hw-subject"><option value="">كل المواد</option></select><p class="muted">سيبها «كل المواد» لو المحتوى لكل مواد القسم.</p></div>
           <div class="field"><label for="hw-url">رابط ملف أو صورة (اختياري)</label><input id="hw-url" type="url" dir="ltr"><div class="err" id="hw-url-err"></div></div>
           <div class="field"><label for="hw-body">نص الواجب / الأسئلة</label><textarea id="hw-body" rows="4"></textarea></div>
           <div class="field"><label for="hw-due">آخر موعد للتسليم (اختياري)</label><input id="hw-due" type="datetime-local" dir="ltr"></div>
@@ -197,7 +200,8 @@
           </div>
           <details class="adv" id="exPdfPeek" hidden><summary>شوف ورقة الـ PDF (لو محتاج تكتب أسئلتها بإيدك)</summary><div id="exPdfPages"></div></details>
           <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
-            <div class="field"><label for="ex-grade">القسم المستهدف</label><select id="ex-grade"><option value="health">طب وعلوم حياة</option><option value="eng">هندسة وعلوم حاسب</option><option value="business">إدارة أعمال</option><option value="arts">آداب وفنون</option></select></div>
+            <div class="field"><label for="ex-grade">القسم المستهدف</label><select id="ex-grade"><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div>
+            <div class="field"><label for="ex-subject">المادة (اختياري)</label><select id="ex-subject"><option value="">كل المواد</option></select><p class="muted">سيبها «كل المواد» لو المحتوى لكل مواد القسم.</p></div>
             <div class="field"><label for="ex-dur">المدة (دقيقة)</label><input id="ex-dur" type="number" min="1" max="600" value="30" dir="ltr"></div>
             <div class="field"><label for="ex-att">عدد المحاولات المسموح</label><input id="ex-att" type="number" min="1" max="20" value="1" dir="ltr"></div>
             <div class="field"><label for="ex-pass">درجة النجاح (%)</label><input id="ex-pass" type="number" min="0" max="100" value="50" dir="ltr"></div>
@@ -250,7 +254,7 @@
         <form id="bqForm" class="card" novalidate>
           <h2 id="bqFormTitle">إضافة سؤال</h2>
           <div class="field"><label for="bq-type">نوع السؤال</label><select id="bq-type"><option value="mcq">اختيار من متعدد</option><option value="tf">صح وخطأ</option><option value="essay">مقالي</option><option value="irab">إعراب</option></select></div>
-          <div class="field"><label for="bq-grade">القسم</label><select id="bq-grade"><option value="health">طب وعلوم حياة</option><option value="eng">هندسة وعلوم حاسب</option><option value="business">إدارة أعمال</option><option value="arts">آداب وفنون</option></select></div>
+          <div class="field"><label for="bq-grade">القسم</label><select id="bq-grade"><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div>
           <div class="field"><label for="bq-lesson">الدرس (اختياري)</label><input id="bq-lesson"></div>
           <div class="field"><label for="bq-text">نص السؤال</label><textarea id="bq-text" rows="3" required></textarea><div class="err" id="bq-text-err"></div></div>
           <div class="field"><label for="bq-points">الدرجة</label><input id="bq-points" type="number" min="0.5" step="0.5" value="1" dir="ltr"></div>
@@ -261,7 +265,7 @@
         </form>
         <div id="bqNotice" class="notice" role="status"></div>
         <div class="card filters">
-          <div class="field"><label for="bf-grade">عرض أسئلة القسم</label><select id="bf-grade"><option value="">كل الأقسام</option><option value="health">طب وعلوم حياة</option><option value="eng">هندسة وعلوم حاسب</option><option value="business">إدارة أعمال</option><option value="arts">آداب وفنون</option></select></div>
+          <div class="field"><label for="bf-grade">عرض أسئلة القسم</label><select id="bf-grade"><option value="">كل الأقسام</option><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div>
           <div class="field"><label for="bf-type">النوع</label><select id="bf-type"><option value="">كل الأنواع</option><option value="mcq">اختيار من متعدد</option><option value="tf">صح وخطأ</option><option value="essay">مقالي</option><option value="irab">إعراب</option></select></div>
         </div>
         <div id="bqList" class="grid"></div>
@@ -275,7 +279,8 @@
         <form id="stForm" class="card" novalidate>
           <h2 id="stFormTitle">إضافة قصة</h2>
           <div class="field"><label for="st-title">عنوان القصة</label><input id="st-title" required><div class="err" id="st-title-err"></div></div>
-          <div class="field"><label for="st-aud">مين يشوفها؟</label><select id="st-aud"><option value="all">كل الطلبة</option><option value="health">طب وعلوم حياة</option><option value="eng">هندسة وعلوم حاسب</option><option value="business">إدارة أعمال</option><option value="arts">آداب وفنون</option></select></div><div class="field"><label for="st-body">نص القصة</label><textarea id="st-body" rows="8"></textarea></div>
+          <div class="field"><label for="st-aud">مين يشوفها؟</label><select id="st-aud"><option value="all">كل الطلبة</option><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div><div class="field"><label for="st-body">نص القصة</label><textarea id="st-body" rows="8"></textarea></div>
+            <div class="field"><label for="st-subject">المادة (اختياري)</label><select id="st-subject"><option value="">كل المواد</option></select><p class="muted">سيبها «كل المواد» لو المحتوى لكل مواد القسم.</p></div>
           <div class="field"><label for="st-url">رابط (اختياري، https)</label><input id="st-url" type="url" dir="ltr"></div>
           <label class="check"><input type="checkbox" id="st-pub" checked> نشر للطلاب</label>
           <div class="row-actions"><button class="btn" type="submit">نشر القصة</button><button class="btn ghost" type="button" id="stCancel" hidden>إلغاء التعديل</button></div>
@@ -291,7 +296,8 @@
         <form id="ntForm" class="card" novalidate>
           <h2>إشعار جديد</h2>
           <p class="muted">اكتب العنوان والنص، واختار مين يشوف الإشعار، واضغط نشر.</p>
-          <div class="field"><label for="nt-title">العنوان</label><input id="nt-title" required></div><div class="field"><label for="nt-aud">مين يشوفه؟</label><select id="nt-aud"><option value="all">كل الطلبة</option><option value="health">طب وعلوم حياة</option><option value="eng">هندسة وعلوم حاسب</option><option value="business">إدارة أعمال</option><option value="arts">آداب وفنون</option></select></div><div class="field"><label for="nt-body">النص</label><textarea id="nt-body" rows="3"></textarea></div>
+          <div class="field"><label for="nt-title">العنوان</label><input id="nt-title" required></div><div class="field"><label for="nt-aud">مين يشوفه؟</label><select id="nt-aud"><option value="all">كل الطلبة</option><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div><div class="field"><label for="nt-body">النص</label><textarea id="nt-body" rows="3"></textarea></div>
+            <div class="field"><label for="nt-subject">المادة (اختياري)</label><select id="nt-subject"><option value="">كل المواد</option></select><p class="muted">سيبها «كل المواد» لو المحتوى لكل مواد القسم.</p></div>
           <div class="row-actions"><button class="btn" type="submit">نشر الإشعار</button><button class="btn ghost" type="button" id="ntCancel" hidden>إلغاء التعديل</button></div>
         </form>
         <div id="ntNote" class="notice" role="status"></div>
@@ -416,7 +422,8 @@ setTimeout(function () {
         <option value="notifs">إشعار للطلاب</option>
       </select>
     </div>
-    <div class="field"><label for="up-aud">مين يشوفه؟</label><select id="up-aud"><option value="all">كل الطلبة</option><option value="health">طب وعلوم حياة</option><option value="eng">هندسة وعلوم حاسب</option><option value="business">إدارة أعمال</option><option value="arts">آداب وفنون</option></select></div><div class="field"><label for="up-body">نبذة أو نص (اختياري)</label><textarea id="up-body" rows="3"></textarea></div>
+    <div class="field"><label for="up-aud">مين يشوفه؟</label><select id="up-aud"><option value="all">كل الطلبة</option><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div><div class="field"><label for="up-body">نبذة أو نص (اختياري)</label><textarea id="up-body" rows="3"></textarea></div>
+            <div class="field"><label for="up-subject">المادة (اختياري)</label><select id="up-subject"><option value="">كل المواد</option></select><p class="muted">سيبها «كل المواد» لو المحتوى لكل مواد القسم.</p></div>
     <div id="up-progress" class="up-progress" hidden><span id="up-bar"></span></div>
     <div id="upNote" class="notice" role="status"></div>
     <div class="row-actions">

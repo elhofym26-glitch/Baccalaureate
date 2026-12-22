@@ -34,15 +34,15 @@ function renderContent(box, c) {
 
 /* ================= الطالب ================= */
 export function initStudentContent(fb, user, data, h) {
-  const { F, db } = fb, { $, notice, errMsg, SECTIONS } = h;
-  const grade = data.grade;
+  const { F, db } = fb, { $, notice, errMsg, SECTIONS, subjectOk } = h;
+  const grade = data.grade, subject = data.subject || "";
 
   // --- المحاضرات ---
   const lecList = $("#lecList");
   (async () => {
     try {
       const snap = await F.getDocs(F.query(F.collection(db, "lectures"), F.where("published", "==", true), F.where("grade", "==", grade)));
-      const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(l => l.kind !== "video").sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(l => l.kind !== "video").filter(l => subjectOk(l, subject)).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
       lecList.innerHTML = "";
       if (!items.length) return lecList.append(el("p", { className: "empty" }, "لا توجد محاضرات لصفك حتى الآن."));
       items.forEach(l => {
@@ -50,7 +50,7 @@ export function initStudentContent(fb, user, data, h) {
         btn.setAttribute("aria-label", "فتح " + l.title);
         btn.onclick = () => openLecture(l);
         const priceTxt = l.access === "paid" ? `مدفوع${l.price ? " - " + l.price + " جنيه" : ""}` : "مجاني";
-        lecList.append(el("article", { className: "card" }, el("h3", {}, l.title), el("p", { className: "muted" }, l.description || ""), el("span", { className: "badge" }, TYPES[l.type] || ""), " ", el("span", { className: "badge" }, priceTxt), el("br"), btn));
+        lecList.append(el("article", { className: "card" }, el("img", { className: "card-cover", src: "assets/covers/lesson.jpg", alt: "", loading: "lazy", width: 720, height: 480 }), el("h3", {}, l.title), el("p", { className: "muted" }, l.description || ""), el("span", { className: "badge" }, TYPES[l.type] || ""), " ", el("span", { className: "badge" }, priceTxt), el("br"), btn));
       });
     } catch (e) { lecList.innerHTML = ""; lecList.append(el("p", { className: "notice error" }, errMsg(e))); }
   })();
@@ -72,14 +72,14 @@ export function initStudentContent(fb, user, data, h) {
   (async () => {
     try {
       const snap = await F.getDocs(F.query(F.collection(db, "homework"), F.where("published", "==", true), F.where("grade", "==", grade)));
-      const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(w => subjectOk(w, subject)).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
       hwList.innerHTML = "";
       if (!items.length) return hwList.append(el("p", { className: "empty" }, "لا توجد واجبات حاليًا."));
       items.forEach(w => {
         const btn = el("button", { type: "button", className: "btn" }, "فتح الواجب");
         btn.setAttribute("aria-label", "فتح " + w.title);
         btn.onclick = () => openHomework(w);
-        hwList.append(el("article", { className: "card" }, el("h3", {}, w.title), el("p", { className: "muted" }, w.description || ""), w.dueAt ? el("span", { className: "badge" }, "آخر موعد: " + fmtDate(w.dueAt)) : "", el("br"), btn));
+        hwList.append(el("article", { className: "card" }, el("img", { className: "card-cover", src: "assets/covers/summary.jpg", alt: "", loading: "lazy", width: 720, height: 480 }), el("h3", {}, w.title), el("p", { className: "muted" }, w.description || ""), w.dueAt ? el("span", { className: "badge" }, "آخر موعد: " + fmtDate(w.dueAt)) : "", el("br"), btn));
       });
     } catch (e) { hwList.innerHTML = ""; hwList.append(el("p", { className: "notice error" }, errMsg(e))); }
   })();
@@ -145,7 +145,7 @@ function lecturesAdmin(fb, h, canGrant) {
         if (!confirm("حذف هذه المحاضرة نهائيًا؟")) return;
         try { await F.deleteDoc(F.doc(db, "lectureContent", l.id)); await F.deleteDoc(F.doc(db, "lectures", l.id)); await logActivity(fb, "حذف محاضرة", l.title); load(); } catch (e) { notice(note, errMsg(e)); }
       };
-      const card = el("article", { className: "card" }, el("h3", {}, l.title), el("span", { className: "badge" }, h.SECTIONS[l.grade] || ""), " ", el("span", { className: "badge" }, l.published ? "منشور" : "مخفي"), " ", el("span", { className: "badge" }, l.access === "paid" ? "مدفوع" : "مجاني"), row);
+      const card = el("article", { className: "card" }, el("h3", {}, l.title), el("span", { className: "badge" }, h.SECTIONS[l.grade] || ""), l.subject ? el("span", { className: "badge" }, h.subjectName(l.subject)) : "", " ", el("span", { className: "badge" }, l.published ? "منشور" : "مخفي"), " ", el("span", { className: "badge" }, l.access === "paid" ? "مدفوع" : "مجاني"), row);
       if (canGrant && l.access === "paid") {
         const email = el("input", { type: "email", dir: "ltr", placeholder: "بريد الطالب", id: "grant-" + l.id });
         const lab = el("label", { htmlFor: "grant-" + l.id }, "منح وصول لطالب"); const go = el("button", { type: "button", className: "btn ghost" }, "منح");
@@ -172,7 +172,7 @@ function lecturesAdmin(fb, h, canGrant) {
     if (type === "youtube" && !youtubeId(url.value.trim())) { fieldError(url, "رابط YouTube غير صحيح."); return; }
     if (ok.includes(false)) return;
     if (access === "paid" && (!(price >= 0) || Number.isNaN(price))) { notice(note, "السعر غير صحيح."); return; }
-    const meta = { title: title.value.trim(), description: $("#lc-desc").value.trim(), grade: $("#lc-grade").value, type, access, price, published: $("#lc-pub").checked };
+    const meta = { title: title.value.trim(), description: $("#lc-desc").value.trim(), grade: $("#lc-grade").value, subject: ($("#lc-subject") ? $("#lc-subject").value : ""), type, access, price, published: $("#lc-pub").checked };
     const content = { type, url: type === "note" ? "" : url.value.trim(), body };
     try {
       const prev = editing ? items.find(x => x.id === editing) : null;
@@ -183,7 +183,7 @@ function lecturesAdmin(fb, h, canGrant) {
       await logActivity(fb, editing ? "تعديل محاضرة" : "إضافة محاضرة", meta.title);
       // أول ما المحاضرة تتنشر، الطلبة المستهدفين يلاقوا إشعار (مش مع كل تعديل)
       if (meta.published && !(prev && prev.published)) {
-        await h.notifyStudents(fb, { title: "محاضرة جديدة: " + meta.title, body: meta.description || "", target: meta.grade, kind: "lecture", refId: id });
+        await h.notifyStudents(fb, { title: "محاضرة جديدة: " + meta.title, body: meta.description || "", target: meta.grade, subject: meta.subject, kind: "lecture", refId: id });
       }
       reset(); notice(note, "تم الحفظ.", "success"); load();
     } catch (err) { notice(note, errMsg(err)); }
@@ -218,7 +218,7 @@ function homeworkAdmin(fb, h) {
         try { await F.deleteDoc(F.doc(db, "homework", w.id)); await logActivity(fb, "حذف واجب", w.title); load(); } catch (e) { notice(note, errMsg(e)); }
       };
       subs.onclick = () => openSubmissions(w);
-      list.append(el("article", { className: "card" }, el("h3", {}, w.title), el("span", { className: "badge" }, h.SECTIONS[w.grade] || ""), " ", el("span", { className: "badge" }, w.published ? "منشور" : "مخفي"), w.dueAt ? el("p", { className: "muted" }, "آخر موعد: " + fmtDate(w.dueAt)) : "", el("div", { className: "row-actions" }, subs, edit, del)));
+      list.append(el("article", { className: "card" }, el("h3", {}, w.title), el("span", { className: "badge" }, h.SECTIONS[w.grade] || ""), w.subject ? el("span", { className: "badge" }, h.subjectName(w.subject)) : "", " ", el("span", { className: "badge" }, w.published ? "منشور" : "مخفي"), w.dueAt ? el("p", { className: "muted" }, "آخر موعد: " + fmtDate(w.dueAt)) : "", el("div", { className: "row-actions" }, subs, edit, del)));
     });
   }
 
@@ -247,7 +247,7 @@ function homeworkAdmin(fb, h) {
     const title = $("#hw-title"), link = $("#hw-url"), due = $("#hw-due").value;
     const ok = [fieldError(title, title.value.trim() ? "" : "اكتب العنوان."), fieldError(link, !link.value.trim() || safeUrl(link.value.trim()) ? "" : "الرابط لازم يبدأ بـ https://")];
     if (ok.includes(false)) return;
-    const data = { title: title.value.trim(), description: $("#hw-desc").value.trim(), grade: $("#hw-grade").value, link: link.value.trim(), body: $("#hw-body").value.trim(), published: $("#hw-pub").checked, dueAt: due ? F.Timestamp.fromDate(new Date(due)) : null };
+    const data = { title: title.value.trim(), description: $("#hw-desc").value.trim(), grade: $("#hw-grade").value, subject: ($("#hw-subject") ? $("#hw-subject").value : ""), link: link.value.trim(), body: $("#hw-body").value.trim(), published: $("#hw-pub").checked, dueAt: due ? F.Timestamp.fromDate(new Date(due)) : null };
     try {
       let id = editing;
       if (id) await F.updateDoc(F.doc(db, "homework", id), data);
@@ -255,7 +255,7 @@ function homeworkAdmin(fb, h) {
       await logActivity(fb, editing ? "تعديل واجب" : "إضافة واجب", data.title);
       // أول ما الواجب يتنشر، الطلبة المستهدفين يلاقوا إشعار (مش مع كل تعديل)
       if (data.published && !(editing && wasPublished)) {
-        await h.notifyStudents(fb, { title: "واجب جديد: " + data.title, body: data.description || (data.dueAt ? "آخر موعد للتسليم: " + fmtDate(data.dueAt) : ""), target: data.grade, kind: "homework", refId: id });
+        await h.notifyStudents(fb, { title: "واجب جديد: " + data.title, body: data.description || (data.dueAt ? "آخر موعد للتسليم: " + fmtDate(data.dueAt) : ""), target: data.grade, subject: data.subject, kind: "homework", refId: id });
       }
       reset(); notice(note, "تم الحفظ.", "success"); load();
     } catch (err) { notice(note, errMsg(err)); }

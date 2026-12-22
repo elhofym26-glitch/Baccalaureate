@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>كوكب البكالوريا | منصة تانية بكالوريا</title>
-<meta name="description" content="كوكب البكالوريا: منصة مذاكرة لتانية بكالوريا — أقسام ومواد، ملخصات وشرح، أسئلة وامتحانات بتصحيح تلقائي، مراجعة سريعة، ومساعد ذكي.">
+<title>بكالوريا اليوم | منصة تانية بكالوريا</title>
+<meta name="description" content="بكالوريا اليوم: منصة مذاكرة لتانية بكالوريا — أقسام ومواد، ملخصات وشرح، أسئلة وامتحانات بتصحيح تلقائي، مراجعة سريعة، ومساعد ذكي.">
 <link rel="canonical" href="https://elhofym26-glitch.github.io/Baccalaureate/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_EG">
-<meta property="og:title" content="كوكب البكالوريا">
+<meta property="og:title" content="بكالوريا اليوم">
 <meta property="og:description" content="محاضرات وامتحانات وواجبات ومكتبة أدبية.">
 <meta property="og:image" content="https://elhofym26-glitch.github.io/Baccalaureate/assets/hero.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"كوكب البكالوريا","description":"منصة مذاكرة لتانية بكالوريا"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"بكالوريا اليوم","description":"منصة مذاكرة لتانية بكالوريا"}</script>
 <link rel="icon" href="assets/logo.png" type="image/png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#16344f">
 <link rel="apple-touch-icon" href="icon-512.png.txt">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="كوكب البكالوريا">
+<meta name="apple-mobile-web-app-title" content="بكالوريا اليوم">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="application-name" content="كوكب البكالوريا">
+<meta name="application-name" content="بكالوريا اليوم">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -30,7 +30,7 @@
 <div id="splash" class="splash" role="presentation">
   <div class="splash-inner">
     <span class="splash-face"><img src="assets/logo.png" alt="" width="384" height="384" loading="eager" decoding="async"></span>
-    <p class="splash-name calli">كوكب البكالوريا</p>
+    <p class="splash-name calli">بكالوريا اليوم</p>
     <p class="splash-sub">منصة تانية بكالوريا</p>
     <span class="splash-rule" aria-hidden="true"></span>
     <p class="splash-by">أقسام · مواد · امتحانات · مساعد ذكي</p>
@@ -41,7 +41,7 @@
   var s = document.getElementById("splash");
   if (!s) return;
   var seen = false;
-  try { seen = sessionStorage.getItem("kawkab-splash") === "1"; } catch (e) {}
+  try { seen = sessionStorage.getItem("bacctoday-splash") === "1"; } catch (e) {}
   var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
   if (seen && !standalone) { s.parentNode.removeChild(s); return; }
   var t0 = Date.now(), done = false;
@@ -49,7 +49,7 @@
     if (done) return;
     done = true;
     s.classList.add("is-gone");
-    try { sessionStorage.setItem("kawkab-splash", "1"); } catch (e) {}
+    try { sessionStorage.setItem("bacctoday-splash", "1"); } catch (e) {}
     setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 600);
   }
   var min = standalone ? 950 : 700;
@@ -64,7 +64,7 @@
 
 <header class="topbar">
   <button class="btn ghost icon" id="menuBtn" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="drawer" hidden>☰</button>
-  <a class="brand" href="./"><img data-brand="logo" src="assets/logo.png" alt="كوكب البكالوريا" class="logo-wide"><span class="calli calli-head">كوكب البكالوريا</span><span class="sr-only" data-brand="name">كوكب البكالوريا</span></a>
+  <a class="brand" href="./"><img data-brand="logo" src="assets/logo.png" alt="بكالوريا اليوم" class="logo-wide"><span class="calli calli-head">بكالوريا اليوم</span><span class="sr-only" data-brand="name">بكالوريا اليوم</span></a>
   <span class="spacer"></span>
   <button class="btn ghost icon" id="themeBtn" type="button" aria-label="تبديل الوضع الفاتح والداكن">◐</button>
   <button class="btn ghost" id="logoutBtn" type="button" hidden>تسجيل الخروج</button>
@@ -88,9 +88,35 @@
         <p>أربعة أقسام وكل قسم بمواده: ملخصات وشرح، أسئلة على كل درس، امتحانات بتصحيح فوري، مراجعة سريعة، ومساعد ذكي يجاوب على أسئلتك.</p>
         <div class="actions"><a class="btn" href="#auth" data-open-auth="register">إنشاء حساب</a><a class="btn ghost" href="#auth" data-open-auth="login">تسجيل الدخول</a></div>
       </div>
-      <img data-brand="hero" src="assets/hero.jpg" alt="كوكب البكالوريا" width="1025" height="1121" loading="lazy">
+      <img data-brand="hero" src="assets/hero.jpg" alt="بكالوريا اليوم" width="1025" height="1121" loading="lazy">
     </article>
 
+    <section class="sections-show" aria-labelledby="sectionsTitle">
+      <h2 id="sectionsTitle">أقسام المنصة</h2>
+      <p class="muted">اختار قسمك، وهتلاقي موادك ومحاضراتك وامتحاناتك جاهزة.</p>
+      <div class="grid">
+        <article class="card section-card">
+          <img src="assets/sections/health.jpg" alt="قسم الطب وعلوم الحياة" width="640" height="640" loading="lazy" decoding="async">
+          <h3>قسم الطب وعلوم الحياة</h3>
+          <p class="muted">رياضيات أو فيزياء + العربي والتاريخ والإنجليزي</p>
+        </article>
+        <article class="card section-card">
+          <img src="assets/sections/eng.jpg" alt="قسم الهندسة وعلوم الحاسب" width="640" height="640" loading="lazy" decoding="async">
+          <h3>قسم الهندسة وعلوم الحاسب</h3>
+          <p class="muted">برمجة أو كيمياء + العربي والتاريخ والإنجليزي</p>
+        </article>
+        <article class="card section-card">
+          <img src="assets/sections/business.jpg" alt="قسم إدارة الأعمال" width="640" height="640" loading="lazy" decoding="async">
+          <h3>قسم إدارة الأعمال</h3>
+          <p class="muted">محاسبة أو إدارة أعمال + العربي والتاريخ والإنجليزي</p>
+        </article>
+        <article class="card section-card">
+          <img src="assets/sections/arts.jpg" alt="قسم الأدب" width="640" height="640" loading="lazy" decoding="async">
+          <h3>قسم الأدب</h3>
+          <p class="muted">لغة ثانية أو علم نفس + العربي والتاريخ والإنجليزي</p>
+        </article>
+      </div>
+    </section>
     <section id="auth" class="card auth" aria-labelledby="authTitle">
       <h2 id="authTitle" class="sr-only">الدخول إلى المنصة</h2>
       <div class="tabs" role="tablist" aria-label="نوع العملية">
@@ -117,7 +143,14 @@
           <div class="field"><label for="r-grade">القسم</label>
             <select id="r-grade" name="grade" required>
               <option value="">اختر القسم</option>
-              <option value="health">طب وعلوم حياة</option><option value="eng">هندسة وعلوم حاسب</option><option value="business">إدارة أعمال</option><option value="arts">آداب وفنون</option></select><div class="err" id="r-grade-err"></div></div>
+              <option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select><div class="err" id="r-grade-err"></div></div>
+          <div class="field"><label for="r-subject">المادة الرابعة (بتختلف حسب القسم)</label>
+            <select id="r-subject" name="subject" required><option value="">اختار القسم الأول</option></select>
+            <p class="muted" id="r-subject-hint">اختار قسمك وهتظهر المواد المتاحة ليك.</p>
+            <div class="err" id="r-subject-err"></div></div>
+          <div class="field" id="r-lang-wrap" hidden><label for="r-lang">اللغة الثانية</label>
+            <select id="r-lang" name="language"><option value="">اختار اللغة</option><option value="german">الألمانية</option><option value="french">الفرنساوي</option></select>
+            <div class="err" id="r-lang-err"></div></div>
           <div class="field"><label for="r-pass">كلمة المرور</label><input id="r-pass" name="password" type="password" autocomplete="new-password" required minlength="8" dir="ltr" aria-describedby="r-pass-hint"><div id="r-pass-hint" class="muted">8 أحرف على الأقل، وتحتوي على حروف وأرقام.</div><div class="err" id="r-pass-err"></div></div>
           <div class="field"><label for="r-pass2">تأكيد كلمة المرور</label><input id="r-pass2" name="password2" type="password" autocomplete="new-password" required dir="ltr"><div class="err" id="r-pass2-err"></div></div>
           <button class="btn" type="submit">إنشاء الحساب</button>
@@ -147,10 +180,20 @@
         <article class="card"><h3>متوسط الدرجات</h3><div class="stat" id="stAvg">—</div></article>
         <article class="card"><h3>امتحانات مكتملة</h3><div class="stat" id="stExams">0</div></article>
       </div>
+      <h2>موادك</h2>
+      <div id="homeSubjects" class="grid"></div>
       <h2>إنجازاتك</h2>
       <div id="achList" class="grid"></div>
-      <h2>آخر الإشعارات</h2>
-      <div class="empty" id="homeNotifs">لا توجد إشعارات حاليًا.</div>
+      <h2>المواعيد الجاية</h2>
+      <div id="scList" class="grid"><p class="empty">جاري التحميل...</p></div>
+      <h2>الإشعارات</h2>
+      <div class="card" id="ntDevice">
+        <h2>إشعارات الموبايل</h2>
+        <p class="muted" id="ntDeviceState">شغّل الإشعارات عشان يوصلك تنبيه أول ما ينزل جديد وأنت فاتح الموقع.</p>
+        <button class="btn ghost" type="button" id="ntEnable">تشغيل إشعارات الجهاز</button>
+      </div>
+      <div id="homeNotifs" class="empty">لا توجد إشعارات حاليًا.</div>
+      <div id="ntList" class="grid"></div>
     </section>
     <section class="sect" id="s-posts" data-title="المنشورات" hidden aria-labelledby="poH">
       <h1 id="poH">المنشورات</h1>
@@ -189,6 +232,15 @@
         <div id="exQs"></div>
         <div class="row-actions"><button class="btn" type="button" id="exSubmit">تسليم الامتحان</button><button class="btn ghost" type="button" id="exLeave">حفظ والخروج (للمتابعة لاحقًا)</button></div>
       </dialog>
+      <h2 id="srH">درجاتي ونتائجي</h2>
+      <div id="rankBox" class="card"></div>
+      <div id="srList" class="grid"><p class="empty">ستظهر نتائجك هنا بعد أداء الامتحانات.</p></div>
+      <dialog id="rsDialog" aria-labelledby="rsTitle">
+        <h2 id="rsTitle"></h2>
+        <div id="rsNotice" class="notice" role="status"></div>
+        <div id="rsBody"></div>
+        <button class="btn ghost" type="button" id="rsClose">إغلاق</button>
+      </dialog>
     </section>
     <section class="sect" id="s-homework" data-title="الواجبات" hidden aria-labelledby="hwH">
       <h1 id="hwH">الواجبات</h1>
@@ -216,38 +268,12 @@
         <button class="btn ghost" type="button" id="storyClose">إغلاق</button>
       </dialog>
     </section>
-    <section class="sect" id="s-results" data-title="درجاتي ونتائجي" hidden aria-labelledby="srH">
-      <h1 id="srH">درجاتي ونتائجي</h1>
-      <div id="rankBox" class="card"></div>
-      <div id="srList" class="grid"><p class="empty">ستظهر نتائجك هنا بعد أداء الامتحانات.</p></div>
-      <dialog id="rsDialog" aria-labelledby="rsTitle">
-        <h2 id="rsTitle"></h2>
-        <div id="rsNotice" class="notice" role="status"></div>
-        <div id="rsBody"></div>
-        <button class="btn ghost" type="button" id="rsClose">إغلاق</button>
-      </dialog>
-    </section>
-    <section class="sect" id="s-certs" data-title="شهاداتي" hidden aria-labelledby="cfH">
-      <h1 id="cfH">شهاداتي</h1>
-      <p class="muted" id="ptsBox"></p>
-      <div id="certList" class="grid"><p class="empty">جاري التحميل...</p></div>
-    </section>
-    <section class="sect" id="s-notifs" data-title="الإشعارات" hidden aria-labelledby="ntH">
-      <h1 id="ntH">الإشعارات</h1>
-      <div class="card" id="ntDevice">
-        <h2>إشعارات الموبايل</h2>
-        <p class="muted" id="ntDeviceState">شغّل الإشعارات عشان يوصلك تنبيه أول ما ينزل جديد وأنت فاتح الموقع.</p>
-        <button class="btn ghost" type="button" id="ntEnable">تشغيل إشعارات الجهاز</button>
-      </div>
-      <div id="ntList" class="grid"><p class="empty">جاري التحميل...</p></div>
-    </section>
-    <section class="sect" id="s-schedule" data-title="المواعيد" hidden aria-labelledby="scH">
-      <h1 id="scH">المواعيد</h1>
-      <div id="scList" class="grid"><p class="empty">جاري التحميل...</p></div>
-    </section>
     <section class="sect" id="s-profile" data-title="الملف الشخصي" hidden aria-labelledby="profTitle">
       <h2>إنجازاتي</h2>
       <div id="achList2" class="grid"></div>
+      <h2>شهاداتي</h2>
+      <p class="muted" id="ptsBox"></p>
+      <div id="certList" class="grid"><p class="empty">جاري التحميل...</p></div>
       <h1 id="profTitle">الملف الشخصي</h1>
       <article class="card"><dl id="profData"></dl></article>
       <div id="profNotice" class="notice" role="status"></div>
@@ -256,6 +282,8 @@
         <div class="field"><label for="p-name">الاسم بالكامل</label><input id="p-name" required><div class="err" id="p-name-err"></div></div>
         <div class="field"><label for="p-phone">رقم هاتف الطالب</label><input id="p-phone" type="tel" dir="ltr" required><div class="err" id="p-phone-err"></div></div>
         <div class="field"><label for="p-parent">رقم هاتف ولي الأمر</label><input id="p-parent" type="tel" dir="ltr" required><div class="err" id="p-parent-err"></div></div>
+        <div class="field"><label for="p-subject">المادة الرابعة</label><select id="p-subject"></select><div class="err" id="p-subject-err"></div></div>
+        <div class="field" id="p-lang-wrap" hidden><label for="p-lang">اللغة الثانية</label><select id="p-lang"><option value="">اختار اللغة</option><option value="german">الألمانية</option><option value="french">الفرنساوي</option></select><div class="err" id="p-lang-err"></div></div>
         <button class="btn" type="submit">حفظ</button>
       </form>
       <form id="passForm" class="card" novalidate>
@@ -265,6 +293,29 @@
         <div class="field"><label for="pw-new2">تأكيد كلمة المرور الجديدة</label><input id="pw-new2" type="password" dir="ltr" autocomplete="new-password" required><div class="err" id="pw-new2-err"></div></div>
         <button class="btn" type="submit">تغيير</button>
       </form>
+    </section>
+    <section class="sect" id="s-assistant" data-title="مساعد بكالوريا اليوم" hidden aria-labelledby="asH">
+      <h1 id="asH">مساعد بكالوريا اليوم</h1>
+      <p class="muted">مساعد تعليمي بيشرح بالعامية المصرية، يولّد أسئلة، ويساعدك تحل خطوة بخطوة. بيعرف قسمك من ملفك الشخصي.</p>
+      <div class="notice" id="asNotice" role="status"></div>
+      <div class="card chat">
+        <div class="chat-log" id="asLog" role="log" aria-live="polite" aria-label="المحادثة"></div>
+        <div class="chat-suggest" id="asSuggest">
+          <button type="button" class="chip" data-q="اشرحلي درس ... بطريقة مبسطة وبالعامية">اشرحلي درس</button>
+          <button type="button" class="chip" data-q="ولّدلي ٥ أسئلة اختيار من متعدد على ...">ولّدلي أسئلة</button>
+          <button type="button" class="chip" data-q="ساعدني أحل المسألة دي خطوة بخطوة: ...">ساعدني أحل</button>
+          <button type="button" class="chip" data-q="اعملي جدول مراجعة للأسبوع الجاي">جدول مراجعة</button>
+        </div>
+        <form id="asForm" class="chat-form" novalidate>
+          <label class="sr-only" for="asInput">سؤالك للمساعد</label>
+          <textarea id="asInput" rows="2" maxlength="1500" placeholder="اكتب سؤالك هنا… (Enter يبعت، Shift+Enter سطر جديد)"></textarea>
+          <div class="chat-actions">
+            <button class="btn" type="submit" id="asSend">إرسال</button>
+            <button class="btn ghost" type="button" id="asReset">محادثة جديدة</button>
+          </div>
+        </form>
+        <p class="muted small" id="asQuota"></p>
+      </div>
     </section>
     <section class="sect" id="s-contact" data-title="التواصل مع الإدارة" hidden aria-labelledby="ctH">
       <h1 id="ctH">التواصل مع الإدارة</h1>
@@ -283,7 +334,7 @@
   </div>
 </main>
 
-<footer class="footer"><p class="calli">كوكب البكالوريا</p><p>© كوكب البكالوريا</p><p id="teacherLink" hidden><a class="teacher-link" href="admin.html">دخول المعلم</a></p></footer>
+<footer class="footer"><p class="calli">بكالوريا اليوم</p><p>© بكالوريا اليوم</p><p id="teacherLink" hidden><a class="teacher-link" href="admin.html">دخول المعلم</a></p></footer>
 <script>
 /* تشخيص: لو script.js ما اشتغلش تظهر رسالة توضح السبب */
 window.addEventListener("error", function (e) {
@@ -303,7 +354,7 @@ setTimeout(function () {
 #installHint{position:fixed;inset-inline-start:1rem;bottom:4.6rem;z-index:60;max-width:22rem;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);padding:.8rem 1rem;box-shadow:var(--shadow);font-size:.95rem;line-height:1.8}
 #installHint[hidden]{display:none}
 </style>
-<button id="installBtn" class="btn" type="button" hidden>ثبّت تطبيق كوكب البكالوريا</button>
+<button id="installBtn" class="btn" type="button" hidden>ثبّت تطبيق بكالوريا اليوم</button>
 <div id="installHint" hidden></div>
 <script>
 /* تثبيت التطبيق على الموبايل + تشغيل العمل بدون إنترنت */
@@ -369,7 +420,7 @@ setTimeout(function () {
   var text = document.getElementById("installText");
   var go = document.getElementById("installGo");
   var close = document.getElementById("installClose");
-  var HIDE_KEY = "kawkab-install-hint";
+  var HIDE_KEY = "bacctoday-install-hint";
   var deferred = null;
   var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
   function dismissed() { try { return localStorage.getItem(HIDE_KEY) === "1"; } catch (e) { return false; } }
@@ -396,7 +447,7 @@ setTimeout(function () {
     e.preventDefault();
     deferred = e;
     if (!standalone && !dismissed()) {
-      showBar("ثبّت كوكب البكالوريا على شاشتك: بيفتح على طول زي التطبيقات، من غير شريط العنوان، وشغال من غير نت.", true);
+      showBar("ثبّت بكالوريا اليوم على شاشتك: بيفتح على طول زي التطبيقات، من غير شريط العنوان، وشغال من غير نت.", true);
     }
   });
   window.addEventListener("appinstalled", function () {
@@ -408,7 +459,7 @@ setTimeout(function () {
     var iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     var iosSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
     if (iOS && iosSafari) {
-      showBar("عشان تثبّت كوكب البكالوريا على الآيفون: دوس على زر المشاركة (المربع اللي فوقه سهم) وبعدين اختار «إضافة إلى الشاشة الرئيسية».", false);
+      showBar("عشان تثبّت بكالوريا اليوم على الآيفون: دوس على زر المشاركة (المربع اللي فوقه سهم) وبعدين اختار «إضافة إلى الشاشة الرئيسية».", false);
     }
   }
   if ("serviceWorker" in navigator) {

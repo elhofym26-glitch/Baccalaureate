@@ -60,8 +60,8 @@ function gradeAttempt(exam, keys, att, serverTs) {
 
 /* ================= الطالب ================= */
 export function initStudentExams(fb, user, data, h) {
-  const { F, db } = fb, { $, notice, errMsg } = h;
-  const grade = data.grade;
+  const { F, db } = fb, { $, notice, errMsg, subjectOk } = h;
+  const grade = data.grade, subject = data.subject || "";
   const listBox = $("#sxList"), resBox = $("#srList");
   let exams = [];
   // العلامة المائية على أوراق الامتحانات وأسئلتها
@@ -71,7 +71,7 @@ export function initStudentExams(fb, user, data, h) {
     listBox.innerHTML = ""; listBox.append(el("p", { className: "empty" }, "جاري التحميل..."));
     try {
       const snap = await F.getDocs(F.query(F.collection(db, "exams"), F.where("grade", "==", grade), F.where("status", "in", ["published", "closed"])));
-      exams = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => msOf(b.startAt) - msOf(a.startAt));
+      exams = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(ex => subjectOk(ex, subject)).sort((a, b) => msOf(b.startAt) - msOf(a.startAt));
       await Promise.all(exams.map(async ex => {
         ex.attempts_list = [];
         for (let n = 1; n <= ex.attempts; n++) {
@@ -115,6 +115,7 @@ export function initStudentExams(fb, user, data, h) {
       else if (list.length >= ex.attempts) hint = "استنفدت كل المحاولات.";
       else if (open) action = [list.length ? "محاولة جديدة" : "ابدأ الامتحان", () => startExam(ex)];
       const card = el("article", { className: "card" },
+        el("img", { className: "card-cover", src: "assets/covers/exam.jpg", alt: "", loading: "lazy", width: 720, height: 480 }),
         ...(ex.kind === "pdf" ? [el("span", { className: "badge" }, "ورقة PDF"), " "] : []),
         el("h3", {}, ex.title), el("p", { className: "muted" }, ex.description || ""),
         el("span", { className: "badge" }, `${ex.durationMin} دقيقة`), " ", el("span", { className: "badge" }, `${ex.qCount} سؤال`), " ", el("span", { className: "badge" }, `${ex.total} درجة`), " ", el("span", { className: "badge" }, `المحاولات ${list.length}/${ex.attempts}`),
@@ -760,12 +761,13 @@ export function initAdminExams(fb, perms, h) {
         };
         const acts = el("div", { className: "row-actions" }, edit);
         if (ex.status !== "published") acts.append(setSt("published", "نشر")); if (ex.status === "published") acts.append(setSt("draft", "إخفاء"), setSt("closed", "إغلاق")); if (ex.status === "closed") acts.append(setSt("draft", "إخفاء")); acts.append(del);
-        elist.append(el("article", { className: "card" }, el("h3", {}, ex.title), el("span", { className: "badge" }, ST[ex.status]), " ", el("span", { className: "badge" }, SECTIONS[ex.grade] || ""), " ", ...(ex.kind === "pdf" ? [el("span", { className: "badge" }, "ورقة PDF"), " "] : []), el("span", { className: "badge" }, `${ex.qCount} سؤال`), " ", el("span", { className: "badge" }, `${ex.total} درجة`), " ", el("span", { className: "badge" }, `${ex.durationMin} دقيقة`), " ", el("span", { className: "badge" }, `${ex.attempts} محاولة`), " ", el("span", { className: "badge" }, ex.showResults === false ? "الدرجة مخفية" : "الدرجة ظاهرة"), el("p", { className: "muted" }, `من ${fmt(ex.startAt)} إلى ${fmt(ex.endAt)}`), acts));
+        elist.append(el("article", { className: "card" }, el("h3", {}, ex.title), el("span", { className: "badge" }, ST[ex.status]), " ", el("span", { className: "badge" }, SECTIONS[ex.grade] || ""), " ", ex.subject ? el("span", { className: "badge" }, h.subjectName(ex.subject)) : "", " ", ...(ex.kind === "pdf" ? [el("span", { className: "badge" }, "ورقة PDF"), " "] : []), el("span", { className: "badge" }, `${ex.qCount} سؤال`), " ", el("span", { className: "badge" }, `${ex.total} درجة`), " ", el("span", { className: "badge" }, `${ex.durationMin} دقيقة`), " ", el("span", { className: "badge" }, `${ex.attempts} محاولة`), " ", el("span", { className: "badge" }, ex.showResults === false ? "الدرجة مخفية" : "الدرجة ظاهرة"), el("p", { className: "muted" }, `من ${fmt(ex.startAt)} إلى ${fmt(ex.endAt)}`), acts));
       });
     }
     async function editExam(ex) {
       editingE = ex.id; $("#exFormTitle").textContent = "تعديل امتحان"; $("#exCancel").hidden = false;
       $("#ex-title").value = ex.title; $("#ex-desc").value = ex.description || ""; $("#ex-grade").value = ex.grade;
+      if ($("#ex-subject")) h.fillSubjectSelect($("#ex-subject"), ex.grade, ex.subject || "", "كل المواد");
       $("#ex-start").value = toLocalInput(ex.startAt.toDate()); $("#ex-end").value = toLocalInput(ex.endAt.toDate());
       $("#ex-dur").value = ex.durationMin; $("#ex-att").value = ex.attempts; $("#ex-pass").value = ex.passPercent;
       $("#ex-shuffle").checked = !!ex.shuffle; $("#ex-showres").checked = ex.showResults !== false; $("#ex-status").value = ex.status;
@@ -814,7 +816,7 @@ export function initAdminExams(fb, perms, h) {
       if (!noQuestions && !chosen.length) return notice(en, "أضف سؤالًا واحدًا على الأقل.");
       try {
         const id = editingE || F.doc(F.collection(db, "exams")).id, old = exams.find(x => x.id === editingE);
-        const meta = { title: title.value.trim(), description: $("#ex-desc").value.trim(), grade: g, kind, ...(pdfUrl ? { pdfUrl, pdfName: pdfName || "" } : {}), startAt: F.Timestamp.fromDate(start), endAt: F.Timestamp.fromDate(end), durationMin: dur, attempts: att, passPercent: pass, shuffle: $("#ex-shuffle").checked, showResults: $("#ex-showres").checked, status: $("#ex-status").value, createdAt: old ? old.createdAt : F.serverTimestamp() };
+        const meta = { title: title.value.trim(), description: $("#ex-desc").value.trim(), grade: g, subject: ($("#ex-subject") ? $("#ex-subject").value : ""), kind, ...(pdfUrl ? { pdfUrl, pdfName: pdfName || "" } : {}), startAt: F.Timestamp.fromDate(start), endAt: F.Timestamp.fromDate(end), durationMin: dur, attempts: att, passPercent: pass, shuffle: $("#ex-shuffle").checked, showResults: $("#ex-showres").checked, status: $("#ex-status").value, createdAt: old ? old.createdAt : F.serverTimestamp() };
         const batch = F.writeBatch(db);
         if (kind === "pdf") {
           // ورقة PDF: الطالب بيحل عليها مباشرة والتصحيح يدوي
@@ -841,7 +843,7 @@ export function initAdminExams(fb, perms, h) {
         await logActivity(fb, editingE ? "تعديل امتحان" : "إنشاء امتحان", meta.title);
         // إشعار الطلبة أول ما الامتحان ينشر (مرة واحدة، مش مع كل تعديل)
         if (meta.status === "published" && !(old && old.status === "published")) {
-          await h.notifyStudents(fb, { title: "امتحان جديد: " + meta.title, body: `${meta.qCount} سؤال - ${meta.durationMin} دقيقة - القسم: ${SECTIONS[meta.grade] || ""}`, target: meta.grade, kind: "exam", refId: id });
+          await h.notifyStudents(fb, { title: "امتحان جديد: " + meta.title, body: `${meta.qCount} سؤال - ${meta.durationMin} دقيقة - القسم: ${SECTIONS[meta.grade] || ""}`, target: meta.grade, subject: meta.subject, kind: "exam", refId: id });
         }
         resetE(); notice(en, "تم حفظ الامتحان.", "success"); loadExams(); loadResExams && loadResExams();
       } catch (err) { notice(en, errMsg(err)); }

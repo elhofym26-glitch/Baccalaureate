@@ -1,11 +1,11 @@
 /* ==========================================================================
-   كوكب البكالوريا — التنسيق العام
+   بكالوريا اليوم — التنسيق العام
    الهوية: كحلي غامق + برتقالي + أخضر مزرق على خلفية كريمية (مرجع: صفحة الكتاب)
    التخطيط: موبايل أولًا، وبعدين تابلت، وبعدين شاشة كبيرة بقائمة ثابتة على الجنب
    ========================================================================== */
 
 :root{
-  /* الألوان — هوية «كوكب البكالوريا»: فضاء كحلي + ذهبي + تركوازي */
+  /* الألوان — هوية «بكالوريا اليوم»: فضاء كحلي + ذهبي + تركوازي */
   --bg:#eef1f8;
   --bg-soft:#f6f8fc;
   --surface:#ffffff;
@@ -513,3 +513,73 @@ audio.card-media{width:100%;height:42px}
 .po-thumb{position:relative;width:74px;height:74px;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
 .po-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .po-thumb-x{position:absolute;top:2px;inset-inline-end:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:.9rem;line-height:1;cursor:pointer}
+
+/* ---------- المساعد الذكي (الشات) ---------- */
+.small{font-size:.85rem}
+.chat{display:flex;flex-direction:column;gap:.9rem;padding:1rem}
+.chat-log{display:flex;flex-direction:column;gap:.8rem;max-height:min(58vh,520px);overflow-y:auto;padding:.25rem;scroll-behavior:smooth}
+.msg{max-width:min(92%,640px);display:flex;flex-direction:column;gap:.25rem;align-self:flex-start}
+.msg.user{align-self:flex-end}
+.msg-who{font-size:.75rem;font-weight:700;color:var(--muted)}
+.msg-body{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:.7rem .95rem;line-height:1.8;overflow-wrap:anywhere}
+.msg-body p{margin:.3rem 0}
+.msg-body p:first-child{margin-top:0}
+.msg-body p:last-child{margin-bottom:0}
+.msg-body ul{margin:.35rem 0;padding-inline-start:1.25rem}
+.msg-body li{margin:.15rem 0}
+.msg-body strong{color:var(--text)}
+.msg.user .msg-body{background:var(--primary);color:var(--primary-contrast);border-color:var(--primary)}
+.msg.user .msg-body strong{color:inherit}
+.typing{display:flex;gap:.3rem;align-items:center}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.4;animation:typing 1.1s infinite}
+.typing span:nth-child(2){animation-delay:.18s}
+.typing span:nth-child(3){animation-delay:.36s}
+@keyframes typing{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.chat-suggest{display:flex;gap:.5rem;flex-wrap:wrap}
+.chat-suggest .chip{white-space:nowrap}
+.chat-form{display:flex;flex-direction:column;gap:.6rem;border-top:1px solid var(--border);padding-top:.85rem}
+.chat-form textarea{font:inherit;width:100%;padding:.7rem .9rem;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);resize:vertical;min-height:56px}
+.chat-form textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
+.chat-actions{display:flex;gap:.6rem;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.typing span{animation:none}}
+
+/* ---------- كروت المواد في الرئيسية ---------- */
+.subject-card{display:flex;flex-direction:column;gap:.35rem}
+.subject-card .badge{align-self:flex-start}
+.subject-card h3{margin:.1rem 0;font-size:1.05rem}
+.subject-card .btn{align-self:flex-start;margin-top:.25rem}
+
+/* ---------- الشريط العلوي على الموبايل الضيق ---------- */
+@media (max-width:430px){
+  .brand{gap:.4rem}
+  .brand img.logo-wide{height:34px;max-width:130px}
+  .brand .calli-head{font-size:1rem}
+  .topbar .btn{font-size:.85rem;padding:.45rem .7rem;min-height:38px}
+  .topbar .btn.icon{min-width:38px}
+}
+@media (max-width:640px){
+  #homeSubjects{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .subject-card{padding:.9rem}
+  .subject-card h3{font-size:.98rem}
+  .subject-card p{font-size:.8rem}
+}
+
+
+/* ---------- صور الأقسام والأغلفة ---------- */
+.sections-show{margin:1.6rem 0 .5rem}
+.section-card{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.section-card img{width:100%;height:auto;display:block;aspect-ratio:1/1;object-fit:cover}
+.section-card h3{margin:.75rem .9rem .15rem;font-size:1rem}
+.section-card p{margin:0 .9rem .9rem;font-size:.82rem;line-height:1.6}
+.card-cover{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block;margin-bottom:.55rem}
+@media (max-width:640px){
+  .sections-show .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .section-card h3{font-size:.9rem;margin:.55rem .6rem .1rem}
+  .section-card p{margin:0 .6rem .6rem;font-size:.74rem}
+}
+
+.subject-card{padding:0;overflow:hidden}
+.subject-card .subject-cover{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+.subject-card .badge,.subject-card h3,.subject-card p,.subject-card .btn{margin-inline:.9rem}
+.subject-card .badge{margin-top:.7rem}
+.subject-card .btn{margin-bottom:.9rem}

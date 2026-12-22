@@ -12,7 +12,7 @@ const fmtMB = n => { const b = Number(n) || 0; return b < 1024 * 1024 ? Math.max
 
 // حد كلاوديناري في الخطة المجانية: أقصى حجم للفيديو 100 ميجا، وأقصى حجم لأي تحويل عليه 40 ميجا.
 const TRANSFORM_MAX = 40 * 1024 * 1024;
-const SECTIONS = { health: "طب وعلوم حياة", eng: "هندسة وعلوم حاسب", business: "إدارة أعمال", arts: "آداب وفنون" };
+const SECTIONS = { health: "الطب وعلوم الحياة", eng: "الهندسة وعلوم الحاسب", business: "إدارة الأعمال", arts: "الأدب" };
 
 function youtubeId(u) {
   try {
@@ -131,7 +131,8 @@ export function mountVideo(box, content, info = {}, opts = {}) {
 
 /* ================= الطالب ================= */
 export function initStudentVideos(fb, user, data, h) {
-  const { F, db } = fb, { $, notice, errMsg } = h;
+  const { F, db } = fb, { $, notice, errMsg, subjectOk } = h;
+  const subject = data.subject || "";
   const list = $("#vidList");
   if (!list) return;
   const dlg = $("#vidDialog"), box = $("#vidContent"), titleEl = $("#vidTitle"), descEl = $("#vidDesc"), noteEl = $("#vidNotice");
@@ -148,7 +149,7 @@ export function initStudentVideos(fb, user, data, h) {
       const seen = new Set(), items = [];
       snaps.forEach(snap => (snap && snap.docs ? snap.docs : []).forEach(d => {
         const v = Object.assign({ id: d.id }, d.data());
-        if (v.kind !== "video" || seen.has(v.id)) return;
+        if (v.kind !== "video" || seen.has(v.id) || !subjectOk(v, subject)) return;
         seen.add(v.id); items.push(v);
       }));
       items.sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999) || (b.createdAt && b.createdAt.seconds || 0) - (a.createdAt && a.createdAt.seconds || 0));
@@ -164,7 +165,7 @@ export function initStudentVideos(fb, user, data, h) {
     items.forEach(v => {
       const thumb = el("div", { className: "video-thumb" });
       if (v.poster) thumb.append(el("img", { src: v.poster, alt: "", loading: "lazy", decoding: "async" }));
-      else thumb.append(el("span", { className: "video-play" }, "▶"));
+      else thumb.append(el("img", { src: "assets/covers/video.jpg", alt: "", loading: "lazy", decoding: "async" }));
       if (v.duration) thumb.append(el("span", { className: "video-dur" }, fmtDur(v.duration)));
       const open = el("button", { type: "button", className: "btn" }, "شاهد الفيديو");
       open.onclick = () => openVideo(v);
@@ -208,6 +209,7 @@ export async function createVideoFromUpload(fb, opts) {
     title: title,
     description: opts.description || "",
     grade: grade,
+    subject: opts.subject || "",
     kind: "video",
     type: "upload",
     access: "free",
@@ -222,7 +224,7 @@ export async function createVideoFromUpload(fb, opts) {
   const id = (await F.addDoc(F.collection(db, "lectures"), Object.assign({}, meta, { createdAt: F.serverTimestamp() }))).id;
   await F.setDoc(F.doc(db, "lectureContent", id), { type: "upload", url: out.secure_url, body: "" });
   if (opts.notify) {
-    try { await opts.notify({ title: "فيديو جديد: " + title, body: meta.description, target: grade, kind: "video", refId: id }); } catch (e) {}
+    try { await opts.notify({ title: "فيديو جديد: " + title, body: meta.description, target: grade, subject: meta.subject, kind: "video", refId: id }); } catch (e) {}
   }
   return id;
 }
@@ -237,7 +239,8 @@ export function initAdminVideos(fb, adm, h) {
   const list = $("#vidAdminList"), note = $("#vidNotice2");
   const dlg = $("#vdDialog"), form = $("#vdForm"), dnote = $("#vidNotice3");
   const fileIn = $("#vd-file"), ytIn = $("#vd-yt"), titleIn = $("#vd-title"), descIn = $("#vd-desc"),
-        gradeIn = $("#vd-grade"), orderIn = $("#vd-order"), wmIn = $("#vd-wm");
+        gradeIn = $("#vd-grade"), orderIn = $("#vd-order"), wmIn = $("#vd-wm"),
+        subjIn = $("#vd-subject");
   const prog = $("#vd-progress"), bar = $("#vd-bar"), go = $("#vdGo"), fileState = $("#vd-file-state"),
         dlgTitle = $("#vdDialogTitle"), cancelBtn = $("#vdCancel");
   let editing = null, items = [], chosen = null, current = null;
@@ -256,6 +259,7 @@ export function initAdminVideos(fb, adm, h) {
     if (v) {
       titleIn.value = v.title || ""; descIn.value = v.description || "";
       gradeIn.value = v.grade || "all"; orderIn.value = v.order || 1;
+      if (subjIn) { h.fillSubjectSelect(subjIn, v.grade || "all", v.subject || "", "كل المواد"); }
       wmIn.checked = v.watermark !== false;
       ytIn.value = v.type === "youtube" ? (v.url || "") : "";
       if (fileState) fileState.textContent = v.type === "upload" ? "الفيديو الحالي مرفوع — اختار ملف جديد لو عايز تبدله." : "";
@@ -319,6 +323,7 @@ export function initAdminVideos(fb, adm, h) {
 
     const badges = el("div", { className: "video-badges" },
       el("span", { className: "badge" }, SECTIONS[v.grade] || ""), " ",
+      v.subject ? el("span", { className: "badge" }, h.subjectName(v.subject)) : "", " ",
       el("span", { className: "badge" }, v.published ? "منشور" : "مخفي"), " ",
       el("span", { className: "badge" }, v.type === "youtube" ? "YouTube" : "مرفوع"));
 
@@ -338,6 +343,7 @@ export function initAdminVideos(fb, adm, h) {
     if (chosen && !uploadReady()) { notice(dnote, uploadErrText(new Error("not-configured"))); return; }
 
     const grade = gradeIn.value || "all";
+    const subject = subjIn ? (subjIn.value || "") : "";
     const desc = descIn.value.trim();
     const order = Number(orderIn.value) || 1;
     const watermark = !!wmIn.checked;
@@ -349,7 +355,7 @@ export function initAdminVideos(fb, adm, h) {
         if (editing) {
           const poster = (Number(out.bytes) || 0) <= TRANSFORM_MAX ? posterUrl(out.secure_url) : "";
           await F.updateDoc(F.doc(db, "lectures", editing), {
-            title: title, description: desc, grade: grade, kind: "video", type: "upload",
+            title: title, description: desc, grade: grade, subject: subject, kind: "video", type: "upload",
             access: "free",
             url: out.secure_url, poster: poster, duration: out.duration || 0, bytes: out.bytes || 0,
             order: order, watermark: watermark
@@ -357,12 +363,12 @@ export function initAdminVideos(fb, adm, h) {
           await F.setDoc(F.doc(db, "lectureContent", editing), { type: "upload", url: out.secure_url, body: "" });
           await logActivity(fb, "تعديل فيديو", title);
         } else {
-          await createVideoFromUpload(fb, { title: title, description: desc, grade: grade, order: order, watermark: watermark, out: out, notify: n => notifyStudents(fb, n) });
+          await createVideoFromUpload(fb, { title: title, description: desc, grade: grade, subject: subject, order: order, watermark: watermark, out: out, notify: n => notifyStudents(fb, n) });
           await logActivity(fb, "إضافة فيديو", title);
         }
       } else if (yt) {
         const poster = "https://i.ytimg.com/vi/" + youtubeId(yt) + "/hqdefault.jpg";
-        const meta = { title: title, description: desc, grade: grade, kind: "video", type: "youtube", access: "free", url: yt, poster: poster, order: order, watermark: false };
+        const meta = { title: title, description: desc, grade: grade, subject: subject, kind: "video", type: "youtube", access: "free", url: yt, poster: poster, order: order, watermark: false };
         if (editing) {
           await F.updateDoc(F.doc(db, "lectures", editing), meta);
           await F.setDoc(F.doc(db, "lectureContent", editing), { type: "youtube", url: yt, body: "" });

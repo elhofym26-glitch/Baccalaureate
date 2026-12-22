@@ -1,9 +1,9 @@
-/* كوكب البكالوريا — Service Worker (v3)
+/* بكالوريا اليوم — Service Worker (v4)
    الهدف: التطبيق يفتح ويتنقل من غير إنترنت، وأي ملف جديد على جيت هاب يظهر على طول.
    الطريقة: كل ملف من نفس الموقع بيتجاب من النت الأول (بحد أقصى 6 ثواني)،
    ولو النت قطع أو اتأخر بيرجع من الكاش. طلبات فايربيز والخطوط مش بتتخزن ولا بتتعرض. */
 
-var CACHE = "kawkab-v8";
+var CACHE = "bacctoday-v10";
 var OFFLINE_HTML = "index.html";
 var CORE = [
   "./",
@@ -16,13 +16,32 @@ var CORE = [
   "content.js",
   "videos.js",
   "posts.js",
+  "assistant.js",
+  "assistant-prompt.js",
+  "subjects.js",
   "firebase-config.js",
   "manifest.json",
-  "icon-512.png",
   "assets/logo.png",
   "assets/logo-128.png",
   "assets/hero.jpg",
-  "assets/logo-128.png",
+  "assets/icon-192.png",
+  "assets/icon-512.png",
+  "assets/sections/health.jpg",
+  "assets/sections/eng.jpg",
+  "assets/sections/business.jpg",
+  "assets/sections/arts.jpg",
+  "assets/covers/lesson.jpg",
+  "assets/covers/summary.jpg",
+  "assets/covers/exam.jpg",
+  "assets/covers/video.jpg",
+  "assets/subjects/book.jpg",
+  "assets/subjects/history.jpg",
+  "assets/subjects/english.jpg",
+  "assets/subjects/science.jpg",
+  "assets/subjects/code.jpg",
+  "assets/subjects/chart.jpg",
+  "assets/subjects/brain.jpg",
+  "assets/subjects/globe.jpg"
 ];
 var TIMEOUT_MS = 6000;
 
@@ -58,7 +77,7 @@ self.addEventListener("notificationclick", function (event) {
         var c = list[i];
         if (c.url.indexOf(self.location.origin) === 0 && "focus" in c) return c.focus();
       }
-      if (self.clients.openWindow) return self.clients.openWindow("./index.html#s-notifs");
+      if (self.clients.openWindow) return self.clients.openWindow("./index.html#s-home");
     })
   );
 });

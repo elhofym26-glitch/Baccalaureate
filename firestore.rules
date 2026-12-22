@@ -124,6 +124,18 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // ---------- المساعد الذكي: عدّاد الأسئلة اليومي لكل طالب ----------
+    // المسار: assistantUsage/{uid}/days/{YYYY-MM-DD} — الطالب بيقرا ويكتب سجله هو بس.
+    match /assistantUsage/{uid}/days/{day} {
+      allow read: if isSelf(uid);
+      allow create, update: if isSelf(uid)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.count is int
+        && request.resource.data.count >= 0
+        && request.resource.data.count <= 300;
+      allow delete: if false;
+    }
+
     // ---------- سجل النشاط ----------
     match /activity/{id} {
       allow read: if isAdmin();
