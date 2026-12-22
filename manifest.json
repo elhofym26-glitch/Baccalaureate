@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "كوكب البكالوريا",
+  "short_name": "كوكب البكالوريا",
+  "description": "منصة مذاكرة لتانية بكالوريا: أقسام ومواد، ملخصات وشرح، امتحانات، مراجعة سريعة، ومساعد ذكي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#070b16",
+  "theme_color": "#0b1226",
+  "icons": [
+    {
+      "src": "icon-512.png.txt",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

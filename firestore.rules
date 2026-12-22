@@ -1,85 +1,137 @@
 rules_version = '2';
 
 // ===========================================================================
-// قواعد Firestore لمنصة البكالوريا
-// انسخ الملف ده كله وحطه في Firebase → Firestore Database → Rules → Publish
-// الفكرة: الطالب المسجل بيقرا المحتوى وبيحفظ نتيجته، والأدمن بس هو اللي بيكتب.
+// كوكب البكالوريا — قواعد Firestore
+// انسخ الملف كله في Firebase → Firestore Database → Rules → Publish
+// الفكرة: الطالب المسجل يقرا المحتوى ويكتب حاجاته (نتيجته، تعليقه، رسالته)،
+// والأدمن فقط هو اللي ينشر محتوى.
 // ===========================================================================
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn() {
-      return request.auth != null;
-    }
-
-    // الأدمن = مستخدم موجود في مجموعة admins ومعاه active = true
+    function signedIn() { return request.auth != null; }
     function isAdmin() {
       return signedIn()
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
     }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
 
-    // قائمة الأدمن: كل واحد يقرا حالته هو بس، والكتابة من الكونسول بس
+    // ---------- الأدمن ----------
     match /admins/{uid} {
-      allow read: if signedIn() && request.auth.uid == uid;
-      allow write: if false;
+      allow read: if isSelf(uid);
+      allow write: if false;   // يتضاف من Firebase Console فقط
     }
 
-    // المحتوى: قراءة لأي طالب مسجل، وكتابة للأدمن
-    // الأقسام: قراءة للكل (صفحة الدخول محتاجاها قبل التسجيل)
-    match /sections/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    match /subjects/{docId} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
-    }
-    match /lessons/{docId} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
-    }
-    match /questions/{docId} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
-    }
-    match /exams/{docId} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
-    }
-
-    // النتايج: الطالب بيكتب نتيجته هو بس، وبيقرا نتايجه هو، والأدمن بيقرا الكل
-    match /attempts/{docId} {
-      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
-      allow create: if signedIn()
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.score is number
-        && request.resource.data.total is number;
-      allow update, delete: if isAdmin();
-    }
-
-    // بيانات الطالب
+    // ---------- ملفات الطلبة ----------
     match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow create, update: if signedIn() && request.auth.uid == uid;
+      allow read: if isSelf(uid) || isAdmin();
+      allow create: if isSelf(uid);
+      allow update: if isSelf(uid) || isAdmin();
       allow delete: if isAdmin();
     }
 
-    // عدّاد أسئلة المساعد: مستند لكل طالب لكل يوم باسم <uid>_<التاريخ>
-    // إعدادات الموقع (صورة الرئيسية)
-    match /settings/{docId} {
-      allow read: if true;
+    // ---------- محتوى المنصة: قراءة للطلبة المسجلين، كتابة للأدمن ----------
+    match /lectures/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+      match /{sub=**}/{docId} {
+        allow read: if signedIn();
+        allow write: if isAdmin();
+      }
+    }
+    match /lectureContent/{id} {
+      allow read: if signedIn();
       allow write: if isAdmin();
     }
+    match /exams/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
 
-    match /askLogs/{docId} {
-      allow read: if signedIn() && docId.split('_')[0] == request.auth.uid;
-      allow create, update: if signedIn()
-        && docId.split('_')[0] == request.auth.uid
-        && request.resource.data.uid == request.auth.uid;
+      match /items/{itemId} {
+        allow read: if signedIn();
+        allow write: if isAdmin();
+      }
+      match /attempts/{attemptId} {
+        allow read: if signedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
+        allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+        allow update, delete: if isAdmin();
+      }
+    }
+    match /examKeys/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /questions/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /homework/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+      match /submissions/{sid} {
+        allow read: if signedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
+        allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+        allow update, delete: if isAdmin();
+      }
+    }
+    match /notifications/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /library/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /certRules/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /achievements/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /settings/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /leaderboard/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin() || (signedIn() && (id == request.auth.uid || request.resource.data.uid == request.auth.uid));
     }
 
-    // أي حاجة تانية: ممنوعة
+    // ---------- المنشورات ----------
+    match /posts/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+
+      match /comments/{cid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+        allow update, delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+      match /likes/{uid} {
+        allow read: if signedIn();
+        allow create, delete: if isSelf(uid);
+        allow update: if false;
+      }
+    }
+
+    // ---------- تواصل مع الإدارة ----------
+    match /messages/{id} {
+      allow read: if signedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- سجل النشاط ----------
+    match /activity/{id} {
+      allow read: if isAdmin();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // أي حاجة تانية ممنوعة
     match /{document=**} {
       allow read, write: if false;
     }

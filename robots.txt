@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://elhofym26-glitch.github.io/Baccalaureate/sitemap.xml
