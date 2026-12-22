@@ -30,8 +30,8 @@ export const brand = {
 export const assistant = {
   enabled: true,                 // false = الصفحة تقول إن المساعد مش مفعّل
   provider: "groq",              // "groq" أو "gemini"
-  apiKey: "",                    // ← ضع المفتاح هنا (مثال: gsk_...)
-  model: "",                     // فاضي = الافتراضي: llama-3.3-70b-versatile أو gemini-2.0-flash
+  apiKey: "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",                    // ← ضع المفتاح هنا (مثال: gsk_...)
+  model: "openai/gpt-oss-120b",  // موديل Groq. فاضي = الافتراضي: openai/gpt-oss-120b أو gemini-2.0-flash
   dailyLimit: 20,                // أقصى عدد أسئلة لكل طالب في اليوم
   proxyUrl: ""                   // اختياري: Worker بيبعت له الطلب بدل ما المفتاح يبقى في المتصفح
 };

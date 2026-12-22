@@ -5,7 +5,7 @@ import { initStudentExtras, initAdminExtras } from "./extras.js";
 import { initStudentVideos, initAdminVideos } from "./videos.js";
 import { initStudentPosts, initAdminPosts } from "./posts.js";
 import { initStudentAssistant } from "./assistant.js";
-import { SUBJECTS, CORE_SUBJECTS, SECTION_SUBJECTS, LANGUAGES, specialtyChoices, subjectName, mySubjects, subjectImage } from "./subjects.js";
+import { SUBJECTS, CORE_SUBJECTS, SECTION_SUBJECTS, LANGUAGES, specialtyChoices, subjectName, mySubjects, subjectImage, subjectOk } from "./subjects.js";
 
 window.__lmsReady = "phase2";
 const $ = (s, r = document) => r.querySelector(s);
@@ -386,11 +386,12 @@ function showProfileFix(fb, user) {
 }
 
 async function renderStudentState(fb, user) {
-  const logoutBtn = $("#logoutBtn"), menu = $("#menuBtn"), teacher = $("#teacherLink");
+  const logoutBtn = $("#logoutBtn"), menu = $("#menuBtn"), teacher = $("#teacherLink"), bell = $("#notifBtn");
   if (logoutBtn) logoutBtn.hidden = !user;
+  if (bell) bell.hidden = true;
   if (menu) menu.hidden = !(user && user.emailVerified);
   if (teacher) teacher.hidden = true;
-  if (!user) { showView("guestView"); return; }
+  if (!user) { delete document.documentElement.dataset.section; showView("guestView"); return; }
 
   // حساب أدمن فعّال: لا نسجّل خروجه، نعرض له رابط دخول المعلم فقط
   try {
@@ -437,6 +438,8 @@ async function renderStudentState(fb, user) {
 
   const name = data.fullName || user.displayName || "";
   const ht = $("#homeTitle"); if (ht) ht.textContent = name ? `أهلًا ${name.split(" ")[0]}` : "أهلًا";
+  // لون القسم بيتظبط على الصفحة كلها (أزرار + عناوين + قائمة + كروت)
+  if (data.grade) document.documentElement.dataset.section = data.grade;
   const hg = $("#homeGrade");
   if (hg) hg.textContent = (SECTIONS[data.grade] || "") + (data.subject ? " · " + subjectName(data.subject, data.language) : "");
   renderHomeSubjects(data);
@@ -450,6 +453,7 @@ async function renderStudentState(fb, user) {
     });
   }
   showView("studentView");
+  if (bell) bell.hidden = false;
   buildNav(STUDENT_NAV, $("#studentView"));
   // لوحات الأقسام تتظبط مرة واحدة لكل حساب، عشان مستمعين الأزرار ما يتكرروش مع كل تحديث للتوكن
   if (!initedStudents.has(user.uid)) {
@@ -597,7 +601,7 @@ function wireSubjectSelects() {
   });
 }
 
-const helpers = { $, $$, notice, fieldError, errMsg, logActivity, SECTIONS, phoneOk, notifyStudents, SUBJECTS, subjectName, mySubjects, specialtyChoices, fillSubjectSelect };
+const helpers = { $, $$, notice, fieldError, errMsg, logActivity, SECTIONS, phoneOk, notifyStudents, SUBJECTS, subjectName, mySubjects, specialtyChoices, fillSubjectSelect, subjectOk };
 
 // إشعار الطلبة: بيتكتب في مجموعة notifications بنفس نظام الجمهور (كل الطلبة أو صف)، فالطالب المستهدف يلاقيه في سجل إشعاراته
 async function notifyStudents(fb, n = {}) {
@@ -623,6 +627,7 @@ async function renderAdminState(fb, user) {
   const login = $("#adminLogin"), view = $("#adminView"), lo = $("#logoutBtn"), menu = $("#menuBtn"), site = $("#siteLink");
   if (lo) lo.hidden = !user;
   if (!user) {
+    delete document.documentElement.dataset.section;
     if (login) login.hidden = false;
     if (view) view.hidden = true;
     if (menu) menu.hidden = true;
@@ -640,8 +645,11 @@ async function renderAdminState(fb, user) {
     return showSessionCheck("تعذر الوصول لبيانات صلاحيتك دلوقتي. جرّب تاني من غير ما تسجّل خروج.", () => renderAdminState(fb, user));
   }
   if (!adm || adm.active !== true) {
+    const uid = user.uid;
     await fb.A.signOut(fb.auth);
-    return notice($("#authNotice"), "هذا الحساب ليس لديه صلاحية الأدمن.");
+    return notice($("#authNotice"),
+      "هذا الحساب ليس لديه صلاحية الأدمن. لو ده حسابك: انسخ الكود ده " + uid +
+      " وضيفه في Firebase → Firestore → مجموعة admins كاسم مستند، وجوّاه active = true و role = owner، وبعدين سجّل دخول تاني.");
   }
   const isOwner = adm.role === "owner";
   if (login) login.hidden = true;

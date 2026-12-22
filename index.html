@@ -66,6 +66,7 @@
   <button class="btn ghost icon" id="menuBtn" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="drawer" hidden>☰</button>
   <a class="brand" href="./"><img data-brand="logo" src="assets/logo.png" alt="بكالوريا اليوم" class="logo-wide"><span class="calli calli-head">بكالوريا اليوم</span><span class="sr-only" data-brand="name">بكالوريا اليوم</span></a>
   <span class="spacer"></span>
+  <button class="btn ghost icon" id="notifBtn" type="button" aria-label="الجديد عندك" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8.5a6 6 0 1 0-12 0c0 6.6-2.6 7.5-2.6 7.5h17.2S18 15.1 18 8.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.8 20.4a2.1 2.1 0 0 1-3.6 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="badge" id="notifBadge" hidden></span></button>
   <button class="btn ghost icon" id="themeBtn" type="button" aria-label="تبديل الوضع الفاتح والداكن">◐</button>
   <button class="btn ghost" id="logoutBtn" type="button" hidden>تسجيل الخروج</button>
 </header>
@@ -95,22 +96,22 @@
       <h2 id="sectionsTitle">أقسام المنصة</h2>
       <p class="muted">اختار قسمك، وهتلاقي موادك ومحاضراتك وامتحاناتك جاهزة.</p>
       <div class="grid">
-        <article class="card section-card">
+        <article class="card section-card" data-section="health">
           <img src="assets/sections/health.jpg" alt="قسم الطب وعلوم الحياة" width="640" height="640" loading="lazy" decoding="async">
           <h3>قسم الطب وعلوم الحياة</h3>
           <p class="muted">رياضيات أو فيزياء + العربي والتاريخ والإنجليزي</p>
         </article>
-        <article class="card section-card">
+        <article class="card section-card" data-section="eng">
           <img src="assets/sections/eng.jpg" alt="قسم الهندسة وعلوم الحاسب" width="640" height="640" loading="lazy" decoding="async">
           <h3>قسم الهندسة وعلوم الحاسب</h3>
           <p class="muted">برمجة أو كيمياء + العربي والتاريخ والإنجليزي</p>
         </article>
-        <article class="card section-card">
+        <article class="card section-card" data-section="business">
           <img src="assets/sections/business.jpg" alt="قسم إدارة الأعمال" width="640" height="640" loading="lazy" decoding="async">
           <h3>قسم إدارة الأعمال</h3>
           <p class="muted">محاسبة أو إدارة أعمال + العربي والتاريخ والإنجليزي</p>
         </article>
-        <article class="card section-card">
+        <article class="card section-card" data-section="arts">
           <img src="assets/sections/arts.jpg" alt="قسم الأدب" width="640" height="640" loading="lazy" decoding="async">
           <h3>قسم الأدب</h3>
           <p class="muted">لغة ثانية أو علم نفس + العربي والتاريخ والإنجليزي</p>
@@ -184,16 +185,6 @@
       <div id="homeSubjects" class="grid"></div>
       <h2>إنجازاتك</h2>
       <div id="achList" class="grid"></div>
-      <h2>المواعيد الجاية</h2>
-      <div id="scList" class="grid"><p class="empty">جاري التحميل...</p></div>
-      <h2>الإشعارات</h2>
-      <div class="card" id="ntDevice">
-        <h2>إشعارات الموبايل</h2>
-        <p class="muted" id="ntDeviceState">شغّل الإشعارات عشان يوصلك تنبيه أول ما ينزل جديد وأنت فاتح الموقع.</p>
-        <button class="btn ghost" type="button" id="ntEnable">تشغيل إشعارات الجهاز</button>
-      </div>
-      <div id="homeNotifs" class="empty">لا توجد إشعارات حاليًا.</div>
-      <div id="ntList" class="grid"></div>
     </section>
     <section class="sect" id="s-posts" data-title="المنشورات" hidden aria-labelledby="poH">
       <h1 id="poH">المنشورات</h1>
@@ -232,9 +223,6 @@
         <div id="exQs"></div>
         <div class="row-actions"><button class="btn" type="button" id="exSubmit">تسليم الامتحان</button><button class="btn ghost" type="button" id="exLeave">حفظ والخروج (للمتابعة لاحقًا)</button></div>
       </dialog>
-      <h2 id="srH">درجاتي ونتائجي</h2>
-      <div id="rankBox" class="card"></div>
-      <div id="srList" class="grid"><p class="empty">ستظهر نتائجك هنا بعد أداء الامتحانات.</p></div>
       <dialog id="rsDialog" aria-labelledby="rsTitle">
         <h2 id="rsTitle"></h2>
         <div id="rsNotice" class="notice" role="status"></div>
@@ -269,12 +257,13 @@
       </dialog>
     </section>
     <section class="sect" id="s-profile" data-title="الملف الشخصي" hidden aria-labelledby="profTitle">
-      <h2>إنجازاتي</h2>
-      <div id="achList2" class="grid"></div>
-      <h2>شهاداتي</h2>
-      <p class="muted" id="ptsBox"></p>
-      <div id="certList" class="grid"><p class="empty">جاري التحميل...</p></div>
       <h1 id="profTitle">الملف الشخصي</h1>
+      <h2>إنجازاتي</h2>
+      <p class="muted" id="ptsBox"></p>
+      <div id="achList2" class="grid"></div>
+      <div id="certList" class="grid"><p class="empty">جاري التحميل...</p></div>
+      <h2>ترتيبك</h2>
+      <div id="rankBox" class="card"></div>
       <article class="card"><dl id="profData"></dl></article>
       <div id="profNotice" class="notice" role="status"></div>
       <form id="profileForm" class="card" novalidate>
@@ -333,6 +322,17 @@
     </section>
   </div>
 </main>
+
+<dialog id="notifDialog" aria-labelledby="ntTitle">
+  <h2 id="ntTitle">الجديد عندك</h2>
+  <div id="ntList" class="grid"></div>
+  <div class="card" id="ntDevice">
+    <h3>تنبيهات الموبايل</h3>
+    <p class="muted" id="ntDeviceState">شغّل التنبيهات عشان يوصلك أول ما ينزل جديد وأنت فاتح الموقع.</p>
+    <button class="btn ghost" type="button" id="ntEnable">تشغيل تنبيهات الجهاز</button>
+  </div>
+  <button class="btn ghost" type="button" id="ntClose">إغلاق</button>
+</dialog>
 
 <footer class="footer"><p class="calli">بكالوريا اليوم</p><p>© بكالوريا اليوم</p><p id="teacherLink" hidden><a class="teacher-link" href="admin.html">دخول المعلم</a></p></footer>
 <script>

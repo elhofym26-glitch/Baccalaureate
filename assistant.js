@@ -38,7 +38,7 @@ function providerModel() {
   if (CFG.model) return { provider: p, model: CFG.model };
   return p === "gemini"
     ? { provider: p, model: "gemini-2.0-flash" }
-    : { provider: p, model: "llama-3.3-70b-versatile" };
+    : { provider: p, model: "openai/gpt-oss-120b" };
 }
 
 // قراءة رد المزوّد وتحويله نص واحد، مع رسالة خطأ مفهومة بالعربي

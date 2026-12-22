@@ -62,7 +62,7 @@ function gradeAttempt(exam, keys, att, serverTs) {
 export function initStudentExams(fb, user, data, h) {
   const { F, db } = fb, { $, notice, errMsg, subjectOk } = h;
   const grade = data.grade, subject = data.subject || "";
-  const listBox = $("#sxList"), resBox = $("#srList");
+  const listBox = $("#sxList");
   let exams = [];
   // العلامة المائية على أوراق الامتحانات وأسئلتها
   const who = { name: data.fullName || "", phone: data.studentPhone || "" };
@@ -86,7 +86,7 @@ export function initStudentExams(fb, user, data, h) {
         }
       }));
       render();
-    } catch (e) { listBox.innerHTML = ""; listBox.append(el("p", { className: "notice error" }, errMsg(e))); }
+    } catch (e) { console.error("loadAll", e); listBox.innerHTML = ""; listBox.append(el("p", { className: "notice error" }, errMsg(e))); }
   }
 
   // الأدمن يقدر يخفي الدرجة عن الطالب (showResults = false)
@@ -99,7 +99,7 @@ export function initStudentExams(fb, user, data, h) {
   }
 
   function render() {
-    listBox.innerHTML = ""; resBox.innerHTML = "";
+    listBox.innerHTML = "";
     if (!exams.length) listBox.append(el("p", { className: "empty" }, "لا توجد امتحانات لصفك حتى الآن."));
     let done = 0, pctSum = 0, pctN = 0;
     exams.forEach(ex => {
@@ -131,23 +131,16 @@ export function initStudentExams(fb, user, data, h) {
         done++;
         const gr = fin.filter(a => a.graded && showsResults(ex));
         if (gr.length) { const best = Math.max(...gr.map(a => (a.total ? a.score / a.total * 100 : 0))); pctSum += best; pctN++; }
-        const rc = el("article", { className: "card" }, el("h3", {}, ex.title));
-        fin.forEach(a => {
-          rc.append(el("p", {}, attemptLine(ex, a)));
-          if (a.graded && showsResults(ex) && (ex.status === "closed" || now > end)) {
-            const b = el("button", { type: "button", className: "btn ghost" }, `تفاصيل المحاولة ${a.n}`);
-            b.onclick = () => showDetails(ex, a); rc.append(b, " ");
-          }
+        // درجة كل محاولة وتفاصيلها بتظهر جوه كارت الامتحان نفسه
+        if (ex.status === "closed" || now > end) fin.filter(a => a.graded && showsResults(ex)).forEach(a => {
+          const b = el("button", { type: "button", className: "btn ghost" }, `تفاصيل المحاولة ${a.n}`);
+          b.onclick = () => showDetails(ex, a); card.append(b, " ");
         });
-        resBox.append(rc);
       }
     });
-    if (!resBox.children.length) resBox.append(el("p", { className: "empty" }, "ستظهر نتائجك هنا بعد أداء الامتحانات."));
     const stats = { done, passed: 0, avgPct: pctN ? pctSum / pctN : null, perfect: 0, exams: exams.map(x => ({ id: x.id, title: x.title })) };
     exams.forEach(ex => { const gr = ex.attempts_list.filter(a => a.graded && showsResults(ex)); if (gr.some(a => a.passed)) stats.passed++; if (gr.some(a => a.total > 0 && a.score >= a.total)) stats.perfect++; });
     window.__lmsStats = stats; window.dispatchEvent(new CustomEvent("lms-stats", { detail: stats }));
-    const sc = $("#scList");
-    if (sc) { sc.innerHTML = ""; if (!exams.length) sc.append(el("p", { className: "empty" }, "لا توجد مواعيد امتحانات لصفك حتى الآن.")); exams.forEach(x => sc.append(el("article", { className: "card" }, el("h3", {}, x.title), el("p", {}, `من ${fmt(x.startAt)}`), el("p", {}, `إلى ${fmt(x.endAt)}`), el("span", { className: "badge" }, `${x.durationMin} دقيقة`), " ", el("span", { className: "badge" }, ST[x.status])))); }
     const se = $("#stExams"), sa = $("#stAvg");
     if (se) se.textContent = String(done);
     if (sa) sa.textContent = pctN ? Math.round(pctSum / pctN) + "%" : "—";

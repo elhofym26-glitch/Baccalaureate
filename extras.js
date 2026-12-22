@@ -79,12 +79,10 @@ export function initStudentExtras(fb, user, data, h) {
     let items = [], known = null;
 
     function badge(n) {
-      const a = document.querySelector('#navList a[href="#s-home"]');
-      if (!a) return;
-      let b = a.querySelector(".badge");
-      if (!n) { if (b) b.remove(); return; }
-      if (!b) { b = el("span", { className: "badge", style: "margin-inline-start:.4rem" }); a.append(b); }
-      b.textContent = String(n);
+      const btn = $("#notifBtn"), b = $("#notifBadge");
+      if (!btn || !b) return;
+      b.hidden = !n; b.textContent = n ? String(n) : "";
+      btn.setAttribute("aria-label", n ? `الجديد عندك: ${n} تنبيه` : "الجديد عندك");
     }
     const unread = () => { const s = seenNow(); return items.filter(n => !s.has(n.id)); };
 
@@ -142,11 +140,18 @@ export function initStudentExtras(fb, user, data, h) {
       };
     }
 
+    // الجرس في الهيدر بيفتح قائمة الجديد، وأول ما تفتح بيتقري كله
+    const dlg = $("#notifDialog"), nBtn = $("#notifBtn");
+    if (nBtn && dlg) {
+      nBtn.onclick = () => { dlg.showModal(); markSeen(); };
+      const close = $("#ntClose"); if (close) close.onclick = () => dlg.close();
+      dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+    }
+
     // الإشعارات بتتقري من جديد كل دقيقتين (والصفحة مفتوحة) عشان الجديد يوصل من غير إعادة تحميل
     setInterval(() => { if (!document.hidden) load(false); }, 120000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) load(false); });
-    window.addEventListener("hashchange", () => { if (location.hash === "#s-home" || !location.hash) markSeen(); });
-    load(true).then(() => { if (location.hash === "#s-home" || !location.hash) markSeen(); });
+    load(true);
   })();
 
   // --- الإنجازات والشهادات والترتيب ---
@@ -191,7 +196,7 @@ export function initStudentExtras(fb, user, data, h) {
     w.document.close();
   }
   function renderRank(s) {
-    const box = $("#rankBox"), rk = $("#stRank"); box.innerHTML = ""; box.append(el("h2", {}, "الترتيب"));
+    const box = $("#rankBox"), rk = $("#stRank"); box.innerHTML = "";
     const total = (s ? s.exams.length : 0), by = {};
     board.forEach(r => { (by[r.uid] = by[r.uid] || []).push(r); });
     const rows = Object.entries(by).map(([uid, l]) => {

@@ -583,3 +583,58 @@ audio.card-media{width:100%;height:42px}
 .subject-card .badge,.subject-card h3,.subject-card p,.subject-card .btn{margin-inline:.9rem}
 .subject-card .badge{margin-top:.7rem}
 .subject-card .btn{margin-bottom:.9rem}
+
+/* ==========================================================================
+   هوية لون لكل قسم — الكارت + صفحة القسم + الأزرار + العناوين + القائمة
+   الطب: تركوازي · الهندسة: أزرق · إدارة الأعمال: ذهبي/برتقالي · الأدب: بنفسجي
+   ========================================================================== */
+:root{
+  --sec:var(--primary);
+  --sec-soft:var(--surface-2);
+  --sec-contrast:var(--primary-contrast);
+}
+[data-section="health"]{--sec:#0f9e8f;--sec-soft:#d6f2ee;--sec-contrast:#ffffff}
+[data-section="eng"]{--sec:#2f6fd0;--sec-soft:#dce8fb;--sec-contrast:#ffffff}
+[data-section="business"]{--sec:#c07a10;--sec-soft:#f8e7c8;--sec-contrast:#ffffff}
+[data-section="arts"]{--sec:#7a4fd0;--sec-soft:#ece2fb;--sec-contrast:#ffffff}
+
+[data-theme="dark"]{--sec:var(--primary);--sec-soft:var(--surface-2);--sec-contrast:var(--primary-contrast)}
+[data-theme="dark"][data-section="health"]{--sec:#3fd0c9;--sec-soft:#0f3330;--sec-contrast:#052320}
+[data-theme="dark"][data-section="eng"]{--sec:#6ea8ff;--sec-soft:#14243f;--sec-contrast:#04122a}
+[data-theme="dark"][data-section="business"]{--sec:#f7b955;--sec-soft:#3a2c12;--sec-contrast:#2b1c04}
+[data-theme="dark"][data-section="arts"]{--sec:#b18cff;--sec-soft:#241a3d;--sec-contrast:#180a33}
+
+/* الأزرار: الزر الأساسي بياخد لون القسم */
+.btn{background:var(--sec);border-color:var(--sec);color:var(--sec-contrast)}
+.btn:hover{filter:brightness(.92);background:var(--sec)}
+.btn.ghost{background:transparent;border-color:var(--sec);color:var(--sec)}
+.btn.ghost:hover{background:var(--sec-soft)}
+[data-theme="dark"] .btn.ghost{color:var(--sec)}
+
+/* عناوين صفحة القسم */
+.sect h1{border-bottom-color:var(--sec)}
+.section-card[data-section] h3{color:var(--sec)}
+
+/* القائمة الجانبية */
+.drawer a[aria-current="page"]{box-shadow:inset -4px 0 0 var(--sec)}
+.drawer a[aria-current="page"] svg{color:var(--sec)}
+
+/* كروت الأقسام: حد علوي بلون القسم */
+.section-card[data-section]{border-top:3px solid var(--sec);box-shadow:var(--shadow-soft)}
+.section-card[data-section] .badge{background:var(--sec-soft);color:var(--sec);border-color:transparent}
+
+/* كروت المواد: شريط لون القسم */
+.subject-card{border-top:3px solid var(--sec)}
+.subject-card .badge{background:var(--sec-soft);color:var(--sec);border-color:transparent}
+
+/* شرائح الاختيار */
+.chip.is-on{background:var(--sec);border-color:var(--sec);color:var(--sec-contrast)}
+
+/* سطر «القسم · المادة» تحت اسم الطالب */
+#homeGrade{color:var(--sec);font-weight:700}
+
+/* جرس الجديد في الهيدر */
+#notifBtn{position:relative;margin-inline:.25rem}
+#notifBtn .badge{position:absolute;inset-block-start:-.3rem;inset-inline-end:-.3rem;min-width:1.15rem;padding:0 .3rem;font-size:.72rem;line-height:1.15rem;text-align:center;background:var(--sec,var(--navy));color:var(--sec-contrast,#fff);border-color:transparent}
+#notifBtn[hidden]{display:none}
+#notifDialog .card h3{margin:0 0 .4rem}
