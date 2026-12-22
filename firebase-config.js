@@ -1,30 +1,37 @@
 /* =========================================================================
-   ملف الإعدادات الوحيد
+   كوكب البكالوريا — ملف الإعدادات الوحيد
    -------------------------------------------------------------------------
-   1) بيانات مشروع Firebase بتاعك (تحطها بعد ما تعمل المشروع — الخطوات في README)
-   2) بيانات المساعد الذكي (مفتاح Groq أو Gemini)
-   لو سبت بيانات Firebase زي ما هي (PASTE_...) الموقع بيشتغل "وضع تجربة"
-   وكل البيانات بتتحفظ على جهاز الطالب بس، عشان تقدر تجرب من غير أي إعداد.
+   1) بيانات مشروع Firebase (الحسابات + المحتوى)   → FIREBASE_CONFIG
+   2) رفع الصور من لوحة التحكم (اختياري)           → CLOUDINARY
+   3) المساعد الذكي (اختياري)                      → AI_CONFIG
+   لو FIREBASE_CONFIG لسه فيه PASTE_... المنصة بتشتغل "وضع تجربة" وكل حاجة
+   بتتحفظ على جهازك، عشان تشوف الشكل من غير أي إعداد.
    ========================================================================= */
 
 window.FIREBASE_CONFIG = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyBc3HMIbCz55bgJCirxaJAfcena1Is84pA",
+  authDomain: "egyptian-baccalaureate.firebaseapp.com",
+  projectId: "egyptian-baccalaureate",
+  storageBucket: "egyptian-baccalaureate.firebasestorage.app",
+  messagingSenderId: "39814837718",
+  appId: "1:39814837718:web:90e9f5d06690398cb1a077",
+  measurementId: "G-999TBLWGHC"
 };
 
-/* المساعد الذكي
-   provider: "groq" أو "gemini"
-   apiKey  : المفتاح بتاعك (Groq من console.groq.com، أو Gemini من aistudio.google.com)
-   model   : سيبها فاضية وهتاخد الموديل الافتراضي (أو اكتب اسم موديل موجود في حسابك)
-   dailyLimit: أقصى عدد أسئلة لكل طالب في اليوم
-   ملاحظة مهمة: المفتاح ده بيبان لأي حد يفتح كود الموقع، اقرا التحذير في README. */
+/* رفع الصور: حساب Cloudinary مجاني (زي كنوز).
+   من Cloudinary: Dashboard → Cloud name، و Settings → Upload → Upload presets → Unsigned.
+   لو سبتها فاضية: في وضع التجربة الصور بتتحفظ على الجهاز (وتصغير تلقائي)،
+   وفي وضع Firebase لازم تملأها عشان رفع الصور يشتغل. */
+window.CLOUDINARY = {
+  cloudName: "PASTE_CLOUD_NAME",
+  uploadPreset: "PASTE_UPLOAD_PRESET"
+};
+
+/* المساعد الذكي: Groq أو Gemini (الاتنين فيهم طبقة مجانية).
+   المفتاح ده بيبان لأي حد يفتح كود الموقع — اقرا التحذير في README. */
 window.AI_CONFIG = {
-  provider: "groq",
-  apiKey: "",
-  model: "",
-  dailyLimit: 10
+  provider: "groq",     // "groq" أو "gemini"
+  apiKey: "",           // المفتاح بتاعك
+  model: "",            // سيبها فاضية = الموديل الافتراضي
+  dailyLimit: 10        // أقصى عدد أسئلة لكل طالب في اليوم
 };

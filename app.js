@@ -1,8 +1,9 @@
 /* =========================================================================
-   app.js — الواجهة والتوجيه
+   app.js — واجهة الطالب في كوكب البكالوريا
    -------------------------------------------------------------------------
-   صفحة واحدة بتتغير عن طريق الـ hash: #/home، #/lesson/<id>، #/exam/<id> ...
-   كل المحتوى بيتجاب من Backend (وضع تجربة أو Firebase).
+   صفحة واحدة بالـ hash: #/home · #/section/<id> · #/subject/<id>
+   #/lesson/<id> · #/exam/<id> · #/review · #/ask · #/attempts
+   لوحة المعلم في صفحة منفصلة: admin.html
    ========================================================================= */
 
 (function () {
@@ -14,21 +15,42 @@
   var toastEl = document.getElementById('toast');
 
   var S = {
-    ready: false, user: null, mode: 'demo',
-    lastResult: null, askHistory: [], currentExam: null, timer: null,
-    adminTab: 'subject', adminSubject: ''
+    ready: false, user: null, mode: 'demo', heroImage: '',
+    lastResult: null, askHistory: [], currentExam: null, timer: null
   };
 
-  /* ------------------------- أدوات صغيرة ------------------------- */
+  /* ------------------------- أيقونات ------------------------- */
+  var ICONS = {
+    health: '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+    chip: '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M4 9h3M4 15h3M17 9h3M17 15h3M9 4v3M15 4v3M9 17v3M15 17v3"/>',
+    briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/>',
+    palette: '<path d="M12 3a9 9 0 1 0 0 18h1a3 3 0 0 0 0-6h-1a2 2 0 0 1 0-4h4a3 3 0 0 0 3-3 5 5 0 0 0-5-5z"/><circle cx="8" cy="9" r="1"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h8M8 11h8"/>',
+    history: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18"/>',
+    code: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 5l-2 14"/>',
+    spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+    arrow: '<path d="M14 6l-6 6 6 6"/>',
+    check: '<path d="M20 6L9 17l-5-5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/>'
+  };
+  function icon(name, cls) {
+    return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (ICONS[name] || ICONS.book) + '</svg>';
+  }
+
+  /* ------------------------- أدوات ------------------------- */
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function fv(form, name) {
-    var el = form.querySelector('[name="' + name + '"]');
-    return el ? el.value : '';
-  }
+  function fv(form, name) { var el = form.querySelector('[name="' + name + '"]'); return el ? el.value : ''; }
   function toast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.remove('hidden');
@@ -38,15 +60,14 @@
   function setHTML(html) { app.innerHTML = html; window.scrollTo(0, 0); }
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
   function fmtDate(ts) {
-    try { return new Date(ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }); }
-    catch (e) { return ''; }
+    try { return new Date(ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }); } catch (e) { return ''; }
   }
   function bullets(list) {
     if (!list || !list.length) return '';
     return '<ul>' + list.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>';
   }
   function renderBody(blocks) {
-    if (!blocks || !blocks.length) return '<p class="meta">الشرح لسه ما اتضافش للدرس ده.</p>';
+    if (!blocks || !blocks.length) return '<p class="muted">الشرح لسه ما اتضافش للدرس ده.</p>';
     return blocks.map(function (b) {
       if (typeof b === 'string') return '<p>' + esc(b) + '</p>';
       if (b && b.code !== undefined) return '<pre class="code"><code>' + esc(b.code) + '</code></pre>';
@@ -54,24 +75,24 @@
       return '<p>' + esc((b && (b.p || b.text)) || '') + '</p>';
     }).join('');
   }
-  function parseBody(text) {
-    return String(text || '').split(/\n\s*\n/).map(function (chunk) {
-      var t = chunk.trim();
-      if (!t) return null;
-      if (t.indexOf('```') === 0) return { code: t.replace(/```/g, '').trim() };
-      if (/^[-•]/.test(t.split('\n')[0])) {
-        return { list: t.split('\n').map(function (l) { return l.replace(/^[-•]\s*/, '').trim(); }).filter(Boolean) };
-      }
-      return { p: t.replace(/\n/g, ' ') };
-    }).filter(Boolean);
-  }
   var LETTERS = ['أ', 'ب', 'ج', 'د'];
+
+  // صورة العنصر أو بديل مصمم بنفس لون القسم
+  function cover(item, opts) {
+    opts = opts || {};
+    var accent = opts.accent || '#5ad2ff';
+    var img = item && item.image ? String(item.image) : '';
+    return '<div class="cover ' + (opts.cls || '') + '" style="--a:' + esc(accent) + '">' +
+      (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<span class="cover-ico">' + icon(opts.icon || 'book') + '</span>') +
+      '</div>';
+  }
+  function accentOf(section) { return (section && section.accent) || '#5ad2ff'; }
 
   /* ------------------------- البانر والناڤ ------------------------- */
   function renderBanner() {
     if (S.mode === 'demo') {
-      banner.innerHTML = '<b>وضع التجربة:</b> البيانات محفوظة على الجهاز ده بس، وكل الحسابات تقدر تدخل لوحة التحكم. ' +
-        'لما تحط بيانات Firebase في <b>firebase-config.js</b> الموقع هيبقى شغال بالحسابات والمحتوى الحقيقي.';
+      banner.innerHTML = '<b>وضع التجربة:</b> البيانات على الجهاز ده بس، وأول حساب بيدخل لوحة التحكم. ' +
+        'لما تحط بيانات Firebase في <b>firebase-config.js</b> يبقى الحساب والمحتوى حقيقي.';
       banner.classList.remove('hidden');
     } else {
       banner.classList.add('hidden');
@@ -82,12 +103,11 @@
     if (!S.user) { nav.innerHTML = ''; return; }
     var cur = location.hash || '#/home';
     var links = [
-      { h: '#/home', t: 'الرئيسية' },
-      { h: '#/review', t: 'مراجعة سريعة' },
-      { h: '#/ask', t: 'المساعد' },
-      { h: '#/attempts', t: 'نتايجي' }
+      { h: '#/home', t: 'الرئيسية', i: 'home' },
+      { h: '#/review', t: 'مراجعة سريعة', i: 'spark' },
+      { h: '#/ask', t: 'المساعد', i: 'layers' },
+      { h: '#/attempts', t: 'نتايجي', i: 'chart' }
     ];
-    if (S.user.isAdmin) links.push({ h: '#/admin', t: 'لوحة التحكم' });
     nav.innerHTML = links.map(function (l) {
       return '<a class="nav-link' + (cur.indexOf(l.h) === 0 ? ' active' : '') + '" href="' + l.h + '">' + esc(l.t) + '</a>';
     }).join('') + '<button class="nav-link ghost" data-action="signout">خروج</button>';
@@ -101,9 +121,10 @@
     var parts = hash.split('/').filter(Boolean);
     var page = parts[0] || 'home';
     clearInterval(S.timer);
-    if (!S.user) { viewAuth(); return; }
+    if (!S.user) { await viewAuth(); return; }
     try {
       if (page === 'home' || page === 'login') await viewHome();
+      else if (page === 'section') await viewSection(parts[1]);
       else if (page === 'subject') await viewSubject(parts[1]);
       else if (page === 'lesson') await viewLesson(parts[1]);
       else if (page === 'exam') await viewExam(parts[1]);
@@ -112,45 +133,62 @@
       else if (page === 'review') await viewReview(parts[1]);
       else if (page === 'ask') await viewAsk();
       else if (page === 'attempts') await viewAttempts();
-      else if (page === 'admin') await viewAdmin();
       else await viewHome();
     } catch (e) {
-      setHTML('<div class="wrap"><div class="card"><h3>حصل خطأ</h3><p>' + esc(e && e.message ? e.message : e) + '</p><a class="btn secondary" href="#/home">رجوع للرئيسية</a></div></div>');
+      setHTML('<div class="wrap"><div class="card"><h3>حصل خطأ</h3><p>' + esc(e && e.message ? e.message : e) +
+        '</p><a class="btn secondary" href="#/home">رجوع للرئيسية</a></div></div>');
     }
   }
 
   /* ------------------------- الدخول ------------------------- */
-  function viewAuth() {
+  async function viewAuth() {
+    var sections = [], sectionsError = '';
+    try { sections = await Backend.listSections(); }
+    catch (e) { sections = []; sectionsError = Backend.friendlyError(e); }
+    var sectionOpts = sections.map(function (s) {
+      return '<option value="' + esc(s.id) + '">' + esc(s.title) + '</option>';
+    }).join('');
     setHTML(
       '<div class="wrap">' +
-        '<div class="hero">' +
-          '<h1>منصة البكالوريا</h1>' +
-          '<p>قسم هندسة برمجة — تانية بكالوريا</p>' +
-          '<div class="badges">' +
-            '<span class="badge">ملخصات وشرح</span>' +
-            '<span class="badge">أسئلة وامتحانات</span>' +
-            '<span class="badge">مراجعة سريعة</span>' +
-            '<span class="badge">مساعد ذكي</span>' +
+        '<div class="auth-page">' +
+          '<div class="reveal">' +
+            '<span class="eyebrow">' + icon('spark') + ' منصة تانية بكالوريا</span>' +
+            '<h1 class="hero-title">كوكب <span>البكالوريا</span></h1>' +
+            '<p class="tagline">أربع أقسام، كل قسم بمواده وتخصصه. ملخصات وشرح، أسئلة على كل درس، ' +
+              'امتحانات بتصحيح فوري، مراجعة سريعة في صفحة واحدة، ومساعد ذكي يجاوب على أسئلتك.</p>' +
+            '<div class="hero-badges">' +
+              '<span class="badge">' + sections.length + ' أقسام</span>' +
+              '<span class="badge">ملخصات وشرح</span>' +
+              '<span class="badge">امتحانات بتصحيح</span>' +
+              '<span class="badge">مراجعة سريعة</span>' +
+            '</div>' +
+            '<div class="planet-stage">' +
+              '<div class="planet"><span class="orbit-dot"></span></div>' +
+            '</div>' +
           '</div>' +
-        '</div>' +
-        '<div class="card auth-wrap">' +
-          '<div class="auth-tabs">' +
-            '<button type="button" data-action="auth-tab" data-tab="login" class="active">تسجيل دخول</button>' +
-            '<button type="button" data-action="auth-tab" data-tab="signup">حساب جديد</button>' +
+          '<div class="auth-card reveal" style="--d:1">' +
+            '<div class="auth-tabs">' +
+              '<button type="button" data-action="auth-tab" data-tab="login" class="active">دخول</button>' +
+              '<button type="button" data-action="auth-tab" data-tab="signup">حساب جديد</button>' +
+            '</div>' +
+            '<div id="auth-error"></div>' +
+            (sectionsError ? '<div class="form-error">مش قادر أحمّل الأقسام من قاعدة البيانات: ' + esc(sectionsError) + '</div>' : '') +
+            '<form id="form-login">' +
+              '<label class="field"><span>الإيميل</span><input type="email" name="email" dir="ltr" autocomplete="email" required></label>' +
+              '<label class="field"><span>كلمة السر</span><input type="password" name="password" dir="ltr" autocomplete="current-password" required></label>' +
+              '<button class="btn block" type="submit">ادخل الكوكب</button>' +
+            '</form>' +
+            '<form id="form-signup" class="hidden">' +
+              '<label class="field"><span>اسمك</span><input type="text" name="name" required></label>' +
+              '<label class="field"><span>الإيميل</span><input type="email" name="email" dir="ltr" autocomplete="email" required></label>' +
+              '<label class="field"><span>كلمة السر</span><input type="password" name="password" dir="ltr" autocomplete="new-password" minlength="6" required></label>' +
+              '<label class="field"><span>قسمك</span><select name="sectionId" required>' +
+                '<option value="">اختار القسم</option>' + sectionOpts +
+              '</select></label>' +
+              '<button class="btn block" type="submit">اعمل حساب</button>' +
+            '</form>' +
+            '<div class="auth-foot">معلم؟ <a href="admin.html">دخول لوحة التحكم من هنا</a></div>' +
           '</div>' +
-          '<div id="auth-error"></div>' +
-          '<form id="form-login">' +
-            '<label class="field"><span>الإيميل</span><input type="email" name="email" dir="ltr" autocomplete="email" required></label>' +
-            '<label class="field"><span>كلمة السر</span><input type="password" name="password" dir="ltr" autocomplete="current-password" required></label>' +
-            '<button class="btn block" type="submit">دخول</button>' +
-          '</form>' +
-          '<form id="form-signup" class="hidden">' +
-            '<label class="field"><span>الاسم</span><input type="text" name="name" required></label>' +
-            '<label class="field"><span>الإيميل</span><input type="email" name="email" dir="ltr" autocomplete="email" required></label>' +
-            '<label class="field"><span>كلمة السر</span><input type="password" name="password" dir="ltr" autocomplete="new-password" minlength="6" required></label>' +
-            '<div class="form-note">كلمة السر 6 حروف على الأقل. الصف: تانية بكالوريا — قسم هندسة برمجة.</div>' +
-            '<button class="btn block" type="submit">إنشاء الحساب</button>' +
-          '</form>' +
         '</div>' +
       '</div>'
     );
@@ -159,41 +197,106 @@
   /* ------------------------- الرئيسية ------------------------- */
   async function viewHome() {
     var data = await Promise.all([
-      Backend.listSubjects(), Backend.listLessons(), Backend.listQuestions({}), Backend.listExams(), Backend.listAttempts()
+      Backend.listSections(), Backend.listSubjects(), Backend.listLessons(),
+      Backend.listExams(), Backend.listAttempts()
     ]);
-    var subjects = data[0], lessons = data[1], questions = data[2], exams = data[3], attempts = data[4];
+    var sections = data[0], subjects = data[1], lessons = data[2], exams = data[3], attempts = data[4];
 
+    var mine = sections.filter(function (s) { return s.id === S.user.sectionId; })[0] || null;
+    function subjectsOf(secId) { return subjects.filter(function (s) { return s.sectionId === secId || s.sectionId === 'all'; }); }
     function countFor(arr, sid) { return arr.filter(function (x) { return x.subjectId === sid; }).length; }
 
-    var cards = subjects.map(function (s) {
-      var nl = countFor(lessons, s.id), nq = countFor(questions, s.id), ne = countFor(exams, s.id);
-      return '<a class="card subject-card" href="#/subject/' + esc(s.id) + '">' +
-        '<div class="top"><span class="subject-icon">' + esc(s.icon || s.title.charAt(0)) + '</span>' +
-        '<div><h3>' + esc(s.title) + '</h3><div class="meta" dir="auto">' + esc(s.blurb || '') + '</div></div></div>' +
-        '<div class="stats"><span>' + nl + ' دروس</span><span>' + nq + ' سؤال</span><span>' + ne + ' امتحان</span></div>' +
-        '</a>';
+    var sectionCards = sections.map(function (s, i) {
+      var n = subjectsOf(s.id).length;
+      return '<a class="section-card reveal" style="--a:' + esc(accentOf(s)) + ';--d:' + i + '" href="#/section/' + esc(s.id) + '">' +
+        cover(s, { accent: accentOf(s), icon: s.icon || 'book', cls: 'section-cover' }) +
+        '<div class="top"><span class="section-icon">' + icon(s.icon || 'book') + '</span>' +
+          '<div><h3>' + esc(s.title) + '</h3><div class="meta">' + n + ' مواد</div></div></div>' +
+        '<div class="blurb">' + esc(s.blurb || '') + '</div>' +
+        '<div class="foot"><span class="chip">افتح القسم</span><span class="arrow">' + icon('arrow') + '</span></div>' +
+      '</a>';
     }).join('');
+
+    var mineBlock = '';
+    if (mine) {
+      var mineSubjects = subjectsOf(mine.id).map(function (s) {
+        return subjectCard(s, mine, countFor(lessons, s.id), countFor(exams, s.id));
+      }).join('');
+      mineBlock =
+        '<div class="section-title"><h2>مواد قسمك — ' + esc(mine.title) + '</h2><span class="hint">' + subjectsOf(mine.id).length + ' مواد</span></div>' +
+        '<div class="grid two">' + mineSubjects + '</div>';
+    }
 
     var last = attempts[0];
     var lastCard = last ?
-      '<div class="card flat"><div class="meta">آخر نتيجة</div><h3>' + esc(last.examTitle) + ' — ' + last.score + ' من ' + last.total + '</h3>' +
+      '<div class="card flat reveal"><div class="meta">آخر نتيجة</div><h3>' + esc(last.examTitle) + ' — ' + last.score + ' من ' + last.total + '</h3>' +
       '<div class="meta">' + fmtDate(last.createdAt) + '</div>' +
       '<div class="btn-row" style="margin-top:10px"><a class="btn small secondary" href="#/attempts">كل نتايجي</a></div></div>' : '';
 
+    var heroVisual = S.heroImage
+      ? '<div class="hero-photo"><img src="' + esc(S.heroImage) + '" alt=""></div>'
+      : '<div class="planet"><span class="orbit-dot"></span></div>';
+
     setHTML(
       '<div class="wrap">' +
-        '<div class="hero" style="text-align:right;padding-bottom:6px">' +
-          '<h1 style="font-size:1.25rem">أهلاً ' + esc(S.user.name || 'طالب') + '</h1>' +
-          '<p>اختار المادة وابدأ من الدرس، أو جرّب امتحان سريع على اللي ذاكرته.</p>' +
-        '</div>' +
+        '<section class="hero">' +
+          '<div class="hero-inner">' +
+            '<div class="reveal">' +
+              '<span class="eyebrow">' + icon('spark') + ' تانية بكالوريا</span>' +
+              '<h1 class="hero-title">أهلاً ' + esc((S.user.name || '').split(' ')[0] || 'يا بطل') + '</h1>' +
+              '<p class="tagline">' + (mine ? 'قسمك: <b style="color:#ffd98a">' + esc(mine.title) + '</b>. ' : '') +
+                'اختار مادة وابدأ من الدرس، أو جرّب امتحان سريع على اللي ذاكرته.</p>' +
+              '<div class="btn-row">' +
+                '<a class="btn" href="#/review">مراجعة سريعة</a>' +
+                '<a class="btn secondary" href="#/ask">اسأل المساعد</a>' +
+              '</div>' +
+            '</div>' +
+            '<div class="planet-stage reveal" style="--d:1">' + heroVisual + '</div>' +
+          '</div>' +
+        '</section>' +
         lastCard +
+        '<div class="section-title"><h2>الأقسام</h2><span class="hint">' + sections.length + ' أقسام</span></div>' +
+        '<div class="grid two">' + (sectionCards || '<div class="empty">مفيش أقسام لسه.</div>') + '</div>' +
+        mineBlock +
+      '</div>'
+    );
+  }
+
+  function subjectCard(s, section, lessonsCount, examsCount) {
+    return '<a class="subject-card reveal" href="#/subject/' + esc(s.id) + '">' +
+      cover(s, { accent: accentOf(section), icon: s.icon || 'book', cls: 'subject-cover' }) +
+      '<div class="body"><h3>' + esc(s.title) + '</h3>' +
+        '<div class="sub" dir="auto">' + esc(s.blurb || '') + '</div>' +
+        '<div class="counts"><span>' + lessonsCount + ' دروس</span><span>' + examsCount + ' امتحان</span></div>' +
+      '</div>' +
+      '<span class="go">' + icon('arrow') + '</span></a>';
+  }
+
+  /* ------------------------- القسم ------------------------- */
+  async function viewSection(sectionId) {
+    var sections = await Backend.listSections();
+    var section = sections.filter(function (s) { return s.id === sectionId; })[0];
+    if (!section) { setHTML('<div class="wrap"><div class="card">القسم مش موجود. <a href="#/home">رجوع</a></div></div>'); return; }
+    var subjects = await Backend.listSubjects(sectionId);
+    var lessons = await Backend.listLessons();
+    var exams = await Backend.listExams();
+
+    var cards = subjects.map(function (s) {
+      var n = lessons.filter(function (l) { return l.subjectId === s.id; }).length;
+      var e = exams.filter(function (x) { return x.subjectId === s.id; }).length;
+      return subjectCard(s, section, n, e);
+    }).join('');
+
+    setHTML(
+      '<div class="wrap">' +
+        '<div class="crumbs"><a href="#/home">الرئيسية</a> / ' + esc(section.title) + '</div>' +
+        cover(section, { accent: accentOf(section), icon: section.icon || 'book', cls: 'section-hero' }) +
+        '<div class="page-head"><h1>' + esc(section.title) + '</h1><div class="meta">' + esc(section.blurb || '') + '</div></div>' +
         '<div class="section-title"><h2>المواد</h2><span class="hint">' + subjects.length + ' مواد</span></div>' +
-        '<div class="grid two">' + (cards || '<div class="empty">مفيش مواد لسه. ضيفها من لوحة التحكم.</div>') + '</div>' +
-        '<div class="section-title"><h2>اختصارات</h2></div>' +
+        '<div class="grid two">' + (cards || '<div class="empty">مفيش مواد في القسم ده لسه.</div>') + '</div>' +
         '<div class="card flat"><div class="btn-row">' +
-          '<a class="btn secondary" href="#/review">مراجعة سريعة</a>' +
-          '<a class="btn secondary" href="#/ask">اسأل المساعد</a>' +
-          (S.user.isAdmin ? '<a class="btn secondary" href="#/admin">لوحة التحكم</a>' : '') +
+          '<a class="btn secondary" href="#/review/' + esc(section.id) + '">مراجعة القسم كله</a>' +
+          '<a class="btn ghost" href="#/home">رجوع للأقسام</a>' +
         '</div></div>' +
       '</div>'
     );
@@ -201,9 +304,10 @@
 
   /* ------------------------- المادة ------------------------- */
   async function viewSubject(subjectId) {
-    var subjects = await Backend.listSubjects();
-    var subject = subjects.filter(function (s) { return s.id === subjectId; })[0];
+    var subject = await Backend.getSubject(subjectId);
     if (!subject) { setHTML('<div class="wrap"><div class="card">المادة مش موجودة. <a href="#/home">رجوع</a></div></div>'); return; }
+    var sections = await Backend.listSections();
+    var section = sections.filter(function (s) { return s.id === subject.sectionId; })[0] || null;
     var lessons = await Backend.listLessons(subjectId);
     var exams = await Backend.listExams(subjectId);
     var questions = await Backend.listQuestions({ subjectId: subjectId });
@@ -218,13 +322,15 @@
     var examCards = exams.map(function (ex) {
       return '<div class="card"><h3>' + esc(ex.title) + '</h3>' +
         '<div class="meta">' + (ex.questionIds ? ex.questionIds.length : 0) + ' سؤال' + (ex.minutes ? ' · ' + ex.minutes + ' دقيقة' : '') + '</div>' +
-        '<div class="btn-row" style="margin-top:10px"><a class="btn" href="#/exam/' + esc(ex.id) + '">ابدأ الامتحان</a></div></div>';
+        '<div class="btn-row" style="margin-top:10px"><a class="btn small" href="#/exam/' + esc(ex.id) + '">ابدأ الامتحان</a></div></div>';
     }).join('');
 
     setHTML(
       '<div class="wrap">' +
-        '<div class="crumbs"><a href="#/home">الرئيسية</a> / ' + esc(subject.title) + '</div>' +
-        '<div class="lesson-head"><h1>' + esc(subject.title) + '</h1><div class="meta" dir="auto">' + esc(subject.blurb || '') + '</div></div>' +
+        '<div class="crumbs"><a href="#/home">الرئيسية</a> / <a href="#/section/' + esc(section ? section.id : '') + '">' +
+          esc(section ? section.title : 'القسم') + '</a> / ' + esc(subject.title) + '</div>' +
+        cover(subject, { accent: accentOf(section), icon: subject.icon || 'book', cls: 'subject-hero' }) +
+        '<div class="page-head"><h1>' + esc(subject.title) + '</h1><div class="meta" dir="auto">' + esc(subject.blurb || '') + '</div></div>' +
         '<div class="section-title"><h2>الدروس</h2><span class="hint">' + lessons.length + ' دروس</span></div>' +
         '<div class="card flat">' + (lessonRows || '<div class="empty">مفيش دروس لسه.</div>') + '</div>' +
         '<div class="section-title"><h2>الامتحانات</h2></div>' +
@@ -246,16 +352,17 @@
     return '<div class="q-card" data-answer="' + Number(q.answer || 0) + '" data-explanation="' + esc(q.explanation || '') + '">' +
       '<div class="q-text">' + (i + 1) + '. ' + esc(q.text) + '</div>' +
       '<div class="q-options">' + opts + '</div>' +
-      '<div class="q-feedback hidden"></div>' +
-      '</div>';
+      '<div class="q-feedback hidden"></div></div>';
   }
 
   async function viewLesson(lessonId) {
     var lesson = await Backend.getLesson(lessonId);
     if (!lesson) { setHTML('<div class="wrap"><div class="card">الدرس مش موجود. <a href="#/home">رجوع</a></div></div>'); return; }
-    var subjects = await Backend.listSubjects();
-    var subject = subjects.filter(function (s) { return s.id === lesson.subjectId; })[0] || { title: '', id: '' };
+    var subject = await Backend.getSubject(lesson.subjectId);
+    var sections = await Backend.listSections();
+    var section = subject ? sections.filter(function (s) { return s.id === subject.sectionId; })[0] : null;
     var questions = await Backend.listQuestions({ lessonId: lessonId });
+
     var practice = questions.length ?
       '<div class="section-title"><h2>أسئلة على الدرس</h2><span class="hint">' + questions.length + ' سؤال</span></div>' +
       questions.map(questionCard).join('') :
@@ -263,17 +370,19 @@
 
     setHTML(
       '<div class="wrap">' +
-        '<div class="crumbs"><a href="#/home">الرئيسية</a> / <a href="#/subject/' + esc(subject.id) + '">' + esc(subject.title) + '</a> / الدرس</div>' +
-        '<div class="lesson-head"><h1>' + esc(lesson.title) + '</h1>' +
+        '<div class="crumbs"><a href="#/home">الرئيسية</a> / <a href="#/section/' + esc(section ? section.id : '') + '">' +
+          esc(section ? section.title : 'القسم') + '</a> / <a href="#/subject/' + esc(subject ? subject.id : '') + '">' +
+          esc(subject ? subject.title : 'المادة') + '</a> / الدرس</div>' +
+        cover(lesson, { accent: accentOf(section), icon: (subject && subject.icon) || 'book', cls: 'lesson-hero' }) +
+        '<div class="page-head"><h1>' + esc(lesson.title) + '</h1>' +
           '<div class="meta">' + (lesson.summary ? lesson.summary.length : 0) + ' نقطة في الملخص</div></div>' +
-        '<div class="card flat">' +
-          '<div class="summary-box"><h3>الملخص</h3>' + (bullets(lesson.summary) || '<p class="meta">مفيش ملخص لسه.</p>') + '</div>' +
-          '<div class="body-text" style="margin-top:16px">' + renderBody(lesson.body) + '</div>' +
-        '</div>' +
+        '<div class="summary-box"><h3>' + icon('spark') + ' الملخص</h3>' +
+          (bullets(lesson.summary) || '<p class="muted">مفيش ملخص لسه.</p>') + '</div>' +
+        '<div class="card flat"><div class="body-text">' + renderBody(lesson.body) + '</div></div>' +
         practice +
         '<div class="card flat"><div class="btn-row">' +
-          '<a class="btn secondary" href="#/subject/' + esc(subject.id) + '">رجوع للمادة</a>' +
-          '<a class="btn" href="#/quick/' + esc(subject.id) + '">امتحان سريع</a>' +
+          '<a class="btn secondary" href="#/subject/' + esc(subject ? subject.id : '') + '">رجوع للمادة</a>' +
+          '<a class="btn" href="#/quick/' + esc(subject ? subject.id : '') + '">امتحان سريع</a>' +
         '</div></div>' +
       '</div>'
     );
@@ -284,13 +393,14 @@
     var body = questions.map(function (q, i) {
       var opts = (q.options || []).map(function (o, idx) {
         return '<label class="q-option" style="cursor:pointer">' +
-          '<input type="radio" name="q-' + esc(q.id) + '" value="' + idx + '" style="margin:0">' +
+          '<input type="radio" name="q-' + esc(q.id) + '" value="' + idx + '" style="margin:0;accent-color:#f7b955">' +
           '<span class="opt-text">' + esc(o) + '</span></label>';
       }).join('');
-      return '<div class="q-card"><div class="q-text">' + (i + 1) + '. ' + esc(q.text) + '</div><div class="q-options">' + opts + '</div></div>';
+      return '<div class="q-card"><div class="q-text">' + (i + 1) + '. ' + esc(q.text) + '</div>' +
+        '<div class="q-options">' + opts + '</div></div>';
     }).join('');
     return '<form id="form-exam">' +
-      '<div class="exam-bar"><span>' + esc(exam.title) + ' · ' + questions.length + ' سؤال</span>' +
+      '<div class="exam-bar"><span>' + icon('clock') + ' ' + esc(exam.title) + ' · ' + questions.length + ' سؤال</span>' +
         (exam.minutes ? '<span class="timer" id="exam-timer">' + exam.minutes + ':00</span>' : '') + '</div>' +
       body +
       '<button class="btn block" type="submit">سلّم الامتحان</button>' +
@@ -340,9 +450,8 @@
       return;
     }
     var picked = all.slice().sort(function () { return Math.random() - 0.5; }).slice(0, Math.min(5, all.length));
-    var subjects = await Backend.listSubjects();
-    var subj = subjects.filter(function (s) { return s.id === subjectId; })[0] || {};
-    startExam({ id: '', title: 'امتحان سريع — ' + (subj.title || ''), subjectId: subjectId, minutes: 0 }, picked);
+    var subject = await Backend.getSubject(subjectId);
+    startExam({ id: '', title: 'امتحان سريع — ' + ((subject && subject.title) || ''), subjectId: subjectId, minutes: 0 }, picked);
   }
 
   async function submitExam(form) {
@@ -366,13 +475,8 @@
     try {
       var saved = await Backend.saveAttempt(attempt);
       if (saved && saved.createdAt) savedAt = saved.createdAt;
-    } catch (e) {
-      toast('النتيجة مش اتحفظت: ' + (e.message || ''));
-    }
-    S.lastResult = {
-      title: cur.title, score: score, total: cur.questions.length,
-      details: details, subjectId: cur.subjectId, createdAt: savedAt
-    };
+    } catch (e) { toast('النتيجة مش اتحفظت: ' + (e.message || '')); }
+    S.lastResult = { title: cur.title, score: score, total: cur.questions.length, details: details, subjectId: cur.subjectId, createdAt: savedAt };
     go('#/result');
   }
 
@@ -388,14 +492,13 @@
       return '<div class="answer-row"><span class="mark ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✓' : '✕') + '</span>' +
         '<span><b>' + (i + 1) + '. ' + esc(d.q.text) + '</b><br>' +
         '<span class="meta">إجابتك: ' + esc(chosenText) + (ok ? '' : ' · الصح: ' + esc(correctText)) + '</span>' +
-        (d.q.explanation ? '<br><span class="meta">' + esc(d.q.explanation) + '</span>' : '') +
-        '</span></div>';
+        (d.q.explanation ? '<br><span class="meta">' + esc(d.q.explanation) + '</span>' : '') + '</span></div>';
     }).join('');
     setHTML(
       '<div class="wrap">' +
         '<div class="card result-hero">' +
           '<div class="score-ring" style="--p:' + pct + '"><span>' + pct + '%</span></div>' +
-          '<h2>' + r.score + ' من ' + r.total + '</h2><p>' + esc(msg) + '</p>' +
+          '<h2>' + r.score + ' من ' + r.total + '</h2><p class="muted">' + esc(msg) + '</p>' +
           '<div class="meta">' + esc(r.title) + '</div>' +
         '</div>' +
         '<div class="section-title"><h2>التصحيح</h2></div>' +
@@ -403,37 +506,67 @@
         '<div class="card flat"><div class="btn-row">' +
           '<a class="btn" href="#/subject/' + esc(r.subjectId) + '">رجوع للمادة</a>' +
           '<a class="btn secondary" href="#/quick/' + esc(r.subjectId) + '">امتحان سريع تاني</a>' +
-          '<a class="btn secondary" href="#/attempts">نتايجي</a>' +
+          '<a class="btn ghost" href="#/attempts">نتايجي</a>' +
         '</div></div>' +
       '</div>'
     );
   }
 
   /* ------------------------- المراجعة السريعة ------------------------- */
-  async function viewReview(subjectId) {
-    var subjects = await Backend.listSubjects();
-    if (!subjectId) {
-      var rows = subjects.map(function (s) {
-        return '<a class="list-row" href="#/review/' + esc(s.id) + '"><span>' + esc(s.title) + '</span><span class="tag">افتح</span></a>';
+  async function viewReview(targetId) {
+    var sections = await Backend.listSections();
+
+    if (!targetId) {
+      var subjects = await Backend.listSubjects();
+      var cards = sections.map(function (s) {
+        var n = subjects.filter(function (x) { return x.sectionId === s.id || x.sectionId === 'all'; }).length;
+        return '<a class="section-card reveal" style="--a:' + esc(accentOf(s)) + '" href="#/review/' + esc(s.id) + '">' +
+          '<div class="top"><span class="section-icon">' + icon(s.icon || 'book') + '</span>' +
+            '<div><h3>' + esc(s.title) + '</h3><div class="meta">' + n + ' مواد</div></div></div>' +
+          '<div class="blurb">مراجعة كل مواد القسم في صفحة واحدة.</div>' +
+          '<div class="foot"><span class="chip">افتح المراجعة</span><span class="arrow">' + icon('arrow') + '</span></div></a>';
       }).join('');
       setHTML('<div class="wrap">' +
         '<div class="crumbs"><a href="#/home">الرئيسية</a> / مراجعة سريعة</div>' +
-        '<div class="lesson-head"><h1>المراجعة السريعة</h1><div class="meta">أهم النقاط في كل مادة في صفحة واحدة، تقدر تطبعها أو تصورها.</div></div>' +
-        '<div class="card flat">' + (rows || '<div class="empty">مفيش مواد.</div>') + '</div></div>');
+        '<div class="page-head"><h1>المراجعة السريعة</h1>' +
+          '<div class="meta">أهم النقاط في كل درس في صفحة واحدة. تقدر تطبعها أو تصورها.</div></div>' +
+        '<div class="grid two">' + (cards || '<div class="empty">مفيش أقسام.</div>') + '</div></div>');
       return;
     }
-    var subject = subjects.filter(function (s) { return s.id === subjectId; })[0] || { title: 'مراجعة' };
-    var lessons = await Backend.listLessons(subjectId);
-    var blocks = lessons.map(function (l, i) {
-      return '<div class="review-lesson"><h3>' + (i + 1) + '. ' + esc(l.title) + '</h3>' + bullets(l.summary) + '</div>';
-    }).join('');
+
+    var section = sections.filter(function (s) { return s.id === targetId; })[0];
+    var subjectsList, title, crumb;
+    if (section) {
+      subjectsList = await Backend.listSubjects(section.id);
+      title = 'مراجعة: ' + section.title;
+      crumb = '<a href="#/review">مراجعة سريعة</a> / ' + esc(section.title);
+    } else {
+      var subj = await Backend.getSubject(targetId);
+      if (!subj) { setHTML('<div class="wrap"><div class="card">مش موجود. <a href="#/review">رجوع</a></div></div>'); return; }
+      subjectsList = [subj];
+      title = 'مراجعة: ' + subj.title;
+      crumb = '<a href="#/review">مراجعة سريعة</a> / ' + esc(subj.title);
+    }
+
+    var blocks = '';
+    for (var i = 0; i < subjectsList.length; i++) {
+      var s = subjectsList[i];
+      var lessons = await Backend.listLessons(s.id);
+      if (!lessons.length) continue;
+      blocks += '<div class="card"><div class="section-title" style="margin:0 0 10px"><h2>' + esc(s.title) + '</h2>' +
+        '<span class="hint">' + lessons.length + ' دروس</span></div>' +
+        lessons.map(function (l, idx) {
+          return '<div class="review-lesson"><h3>' + (idx + 1) + '. ' + esc(l.title) + '</h3>' + bullets(l.summary) + '</div>';
+        }).join('') + '</div>';
+    }
+
     setHTML('<div class="wrap">' +
-      '<div class="crumbs no-print"><a href="#/home">الرئيسية</a> / <a href="#/review">مراجعة سريعة</a> / ' + esc(subject.title) + '</div>' +
-      '<div class="lesson-head"><h1>مراجعة: ' + esc(subject.title) + '</h1><div class="meta">' + lessons.length + ' دروس</div></div>' +
-      '<div class="card">' + (blocks || '<div class="empty">مفيش دروس لسه.</div>') + '</div>' +
+      '<div class="crumbs no-print"><a href="#/home">الرئيسية</a> / ' + crumb + '</div>' +
+      '<div class="page-head"><h1>' + esc(title) + '</h1></div>' +
+      (blocks || '<div class="card empty">مفيش دروس لسه.</div>') +
       '<div class="btn-row no-print" style="margin-top:12px">' +
         '<button class="btn" data-action="print">اطبع الصفحة</button>' +
-        '<a class="btn secondary" href="#/review">مادة تانية</a>' +
+        '<a class="btn secondary" href="#/review">قسم تاني</a>' +
       '</div></div>');
   }
 
@@ -447,24 +580,22 @@
         (m.role === 'user' ? '' : '<span class="who">المساعد</span>') + esc(m.text) + '</div>';
     }).join('');
     var notice = on ? '' :
-      '<div class="card flat" style="background:#fdf6e7;border-color:#f0e0bd">' +
-        '<h3>المساعد مش مفعّل</h3>' +
-        '<p>عشان تفعّله، افتح ملف <b>firebase-config.js</b> وحط مفتاح في <b>AI_CONFIG.apiKey</b> ' +
-        '(Groq من console.groq.com أو Gemini من aistudio.google.com). باقي الموقع شغال عادي من غير المفتاح.</p>' +
-      '</div>';
+      '<div class="card flat" style="border-color:rgba(247,185,85,.3)">' +
+        '<h3>' + icon('spark') + ' المساعد مش مفعّل</h3>' +
+        '<p class="muted">عشان تفعّله، افتح ملف <b>firebase-config.js</b> وحط مفتاح في <b>AI_CONFIG.apiKey</b> ' +
+        '(Groq من console.groq.com أو Gemini من aistudio.google.com). باقي المنصة شغالة عادي من غير المفتاح.</p></div>';
     setHTML('<div class="wrap">' +
       '<div class="crumbs"><a href="#/home">الرئيسية</a> / المساعد</div>' +
       '<div class="section-title"><h2>اسأل المساعد</h2><span class="counter-pill">' + count + ' من ' + lim + ' أسئلة النهاردة</span></div>' +
       notice +
       '<div class="chat-log" id="chat-log">' +
-        (log || '<div class="empty">اسأل أي حاجة في المنهج: شرح، معنى كلمة، خطأ في كود، أو إزاي تحل مسألة.</div>') +
-      '</div>' +
+        (log || '<div class="empty">اسأل أي حاجة في المنهج: شرح، معنى كلمة، خطأ في كود، أو إزاي تحل مسألة.</div>') + '</div>' +
       '<form id="form-ask" class="ask-box card flat">' +
         '<label class="field"><span>سؤالك</span>' +
         '<textarea name="question" placeholder="مثال: اشرح لي الفرق بين return و print بمثال"' + (on ? '' : ' disabled') + '></textarea></label>' +
         '<div class="btn-row">' +
           '<button class="btn" type="submit"' + (on ? '' : ' disabled') + '>اسأل</button>' +
-          '<span class="hint meta">' + (on ? 'المساعد بيجاوب من معلوماته العامة، مش من كتابك — راجع الإجابة دايماً.' : 'المساعد متوقف لحد ما المفتاح يتحط.') + '</span>' +
+          '<span class="meta">' + (on ? 'المساعد بيجاوب من معلوماته العامة، مش من كتابك — راجع الإجابة دايماً.' : 'المساعد متوقف لحد ما المفتاح يتحط.') + '</span>' +
         '</div>' +
       '</form></div>');
   }
@@ -480,130 +611,9 @@
     }).join('');
     setHTML('<div class="wrap">' +
       '<div class="crumbs"><a href="#/home">الرئيسية</a> / نتايجي</div>' +
-      '<div class="lesson-head"><h1>نتايجي</h1><div class="meta">' + attempts.length + ' محاولة</div></div>' +
+      '<div class="page-head"><h1>نتايجي</h1><div class="meta">' + attempts.length + ' محاولة</div></div>' +
       '<div class="card flat">' + (rows || '<div class="empty">لسه ما عملتش أي امتحان.</div>') + '</div>' +
       '<div class="card flat"><a class="btn secondary" href="#/home">رجوع للرئيسية</a></div></div>');
-  }
-
-  /* ------------------------- لوحة التحكم ------------------------- */
-  function subjectSelectHtml(subjects, selected) {
-    return '<label class="field"><span>المادة</span><select name="subjectId" data-action="admin-subject">' +
-      subjects.map(function (s) {
-        return '<option value="' + esc(s.id) + '"' + (s.id === selected ? ' selected' : '') + '>' + esc(s.title) + '</option>';
-      }).join('') + '</select></label>';
-  }
-
-  async function viewAdmin() {
-    if (!S.user.isAdmin) {
-      setHTML('<div class="wrap"><div class="card"><h3>لوحة التحكم للأدمن</h3>' +
-        '<p>حسابك مش أدمن. الخطوة بتاعة إضافة حسابك في مجموعة admins موجودة في README.</p>' +
-        '<a class="btn secondary" href="#/home">رجوع</a></div></div>');
-      return;
-    }
-    var data = await Promise.all([Backend.listSubjects(), Backend.listLessons(), Backend.listQuestions({}), Backend.listExams()]);
-    var subjects = data[0], lessons = data[1], questions = data[2], exams = data[3];
-    if (!S.adminSubject && subjects.length) S.adminSubject = subjects[0].id;
-
-    var tabs = [
-      { k: 'subject', t: 'المواد' }, { k: 'lesson', t: 'الدروس' }, { k: 'question', t: 'الأسئلة' },
-      { k: 'exam', t: 'الامتحانات' }, { k: 'settings', t: 'إعدادات' }
-    ];
-    var tabsHTML = tabs.map(function (t) {
-      return '<button type="button" data-action="admin-tab" data-tab="' + t.k + '"' +
-        (S.adminTab === t.k ? ' class="active"' : '') + '>' + t.t + '</button>';
-    }).join('');
-
-    var panel = '';
-    if (S.adminTab === 'subject') {
-      var list = subjects.map(function (s) {
-        var n = lessons.filter(function (l) { return l.subjectId === s.id; }).length;
-        return '<div class="list-row"><span>' + esc(s.title) + '</span><span class="tag">' + n + ' درس</span></div>';
-      }).join('');
-      panel = '<form id="form-subject" class="card"><h3>إضافة مادة</h3>' +
-        '<label class="field"><span>اسم المادة</span><input type="text" name="title" required placeholder="مثال: اللغة العربية"></label>' +
-        '<button class="btn" type="submit">إضافة المادة</button></form>' +
-        '<div class="card flat"><h3>المواد الحالية (' + subjects.length + ')</h3>' + (list || '<div class="empty">مفيش مواد.</div>') + '</div>';
-    } else if (S.adminTab === 'lesson') {
-      if (!subjects.length) {
-        panel = '<div class="card flat empty">ضيف مادة الأول من تاب «المواد».</div>';
-      } else {
-        var myLessons = lessons.filter(function (l) { return l.subjectId === S.adminSubject; });
-        panel = '<form id="form-lesson" class="card"><h3>إضافة درس</h3>' +
-          subjectSelectHtml(subjects, S.adminSubject) +
-          '<label class="field"><span>عنوان الدرس</span><input type="text" name="title" required placeholder="مثال: الشروط والحلقات"></label>' +
-          '<label class="field"><span>الملخص — سطر لكل نقطة</span><textarea name="summary" placeholder="نقطة أولى&#10;نقطة تانية"></textarea></label>' +
-          '<label class="field"><span>الشرح</span><textarea name="body" style="min-height:180px" placeholder="اكتب الشرح هنا. سيب سطر فاضي بين كل فقرة."></textarea></label>' +
-          '<div class="form-note">سطر فاضي بين كل فقرة · أي فقرة محاطة بـ ``` تتحول لكود · أي فقرة تبدأ بـ - تتحول لقايمة.</div>' +
-          '<button class="btn" type="submit">إضافة الدرس</button></form>' +
-          '<div class="card flat"><h3>دروس المادة (' + myLessons.length + ')</h3>' +
-          (myLessons.map(function (l, i) { return '<div class="list-row"><span>' + (i + 1) + '. ' + esc(l.title) + '</span><span class="tag">' + (l.summary || []).length + ' نقطة</span></div>'; }).join('') ||
-            '<div class="empty">مفيش دروس في المادة دي.</div>') + '</div>';
-      }
-    } else if (S.adminTab === 'question') {
-      if (!subjects.length) {
-        panel = '<div class="card flat empty">ضيف مادة الأول من تاب «المواد».</div>';
-      } else {
-        var myLess = lessons.filter(function (l) { return l.subjectId === S.adminSubject; });
-        var myQ = questions.filter(function (q) { return q.subjectId === S.adminSubject; });
-        var opts = [0, 1, 2, 3].map(function (i) {
-          return '<label class="field" id="opt-' + i + '"><span>الاختيار ' + LETTERS[i] + '</span><input type="text" name="opt' + i + '"></label>';
-        }).join('');
-        panel = '<form id="form-question" class="card"><h3>إضافة سؤال</h3>' +
-          subjectSelectHtml(subjects, S.adminSubject) +
-          '<label class="field"><span>الدرس (اختياري)</span><select name="lessonId"><option value="">بدون درس</option>' +
-          myLess.map(function (l) { return '<option value="' + esc(l.id) + '">' + esc(l.title) + '</option>'; }).join('') + '</select></label>' +
-          '<label class="field"><span>نوع السؤال</span><select name="type" data-action="qtype"><option value="mcq">اختيار من متعدد</option><option value="tf">صح / خطأ</option></select></label>' +
-          '<label class="field"><span>نص السؤال</span><textarea name="text" required></textarea></label>' +
-          opts +
-          '<label class="field"><span>الإجابة الصح</span><select name="answer">' +
-          '<option value="0">أ</option><option value="1">ب</option><option value="2">ج</option><option value="3">د</option></select></label>' +
-          '<label class="field"><span>تعليق التصحيح (اختياري)</span><input type="text" name="explanation"></label>' +
-          '<button class="btn" type="submit">إضافة السؤال</button></form>' +
-          '<div class="card flat"><h3>أسئلة المادة (' + myQ.length + ')</h3>' +
-          (myQ.map(function (q) {
-            return '<div class="list-row"><span>' + esc(String(q.text).slice(0, 70)) + (String(q.text).length > 70 ? '…' : '') + '</span>' +
-              '<span class="tag">' + (q.type === 'tf' ? 'صح/خطأ' : 'اختيار') + '</span></div>';
-          }).join('') || '<div class="empty">مفيش أسئلة في المادة دي.</div>') + '</div>';
-      }
-    } else if (S.adminTab === 'exam') {
-      if (!subjects.length) {
-        panel = '<div class="card flat empty">ضيف مادة الأول من تاب «المواد».</div>';
-      } else {
-        var myQ2 = questions.filter(function (q) { return q.subjectId === S.adminSubject; });
-        var myEx = exams.filter(function (e) { return e.subjectId === S.adminSubject; });
-        var checks = myQ2.map(function (q) {
-          return '<label><input type="checkbox" name="qids" value="' + esc(q.id) + '"> <span>' + esc(String(q.text).slice(0, 80)) + '</span></label>';
-        }).join('');
-        panel = '<form id="form-exam-new" class="card"><h3>إضافة امتحان</h3>' +
-          subjectSelectHtml(subjects, S.adminSubject) +
-          '<label class="field"><span>عنوان الامتحان</span><input type="text" name="title" required placeholder="مثال: امتحان الوحدة الأولى"></label>' +
-          '<label class="field"><span>المدة بالدقايق (0 = بدون مؤقت)</span><input type="number" name="minutes" min="0" value="0"></label>' +
-          '<label class="field"><span>اختار الأسئلة</span><div class="check-list">' + (checks || '<div class="empty">مفيش أسئلة في المادة دي.</div>') + '</div></label>' +
-          '<button class="btn" type="submit">إضافة الامتحان</button></form>' +
-          '<div class="card flat"><h3>امتحانات المادة (' + myEx.length + ')</h3>' +
-          (myEx.map(function (e) {
-            return '<div class="list-row"><span>' + esc(e.title) + '</span><span class="tag">' + (e.questionIds || []).length + ' سؤال</span></div>';
-          }).join('') || '<div class="empty">مفيش امتحانات في المادة دي.</div>') + '</div>';
-      }
-    } else {
-      var aiStatus = AI.enabled() ? 'مفعّل — ' + AI.provider() + ' (' + AI.model() + ')' : 'مش مفعّل (مفيش مفتاح)';
-      panel = '<div class="card"><h3>حالة النظام</h3>' +
-        '<div class="list-row"><span>وضع البيانات</span><span class="tag">' + (S.mode === 'demo' ? 'تجربة محلية' : 'Firebase') + '</span></div>' +
-        '<div class="list-row"><span>المساعد الذكي</span><span class="tag">' + esc(aiStatus) + '</span></div>' +
-        '<div class="list-row"><span>حد الأسئلة اليومي</span><span class="tag">' + AI.limit() + '</span></div>' +
-        '</div>' +
-        (S.mode === 'firebase' ? '<div class="card"><h3>استيراد المحتوى التجريبي</h3>' +
-          '<p>بيضيف المواد والدروس والأسئلة والامتحانات التجريبية لمشروع Firebase. استخدمه مرة واحدة بعد ما تربط المشروع عشان تشوف المنصة مليانة، وبعدها عدّل أو امسح من Firebase.</p>' +
-          '<button class="btn" data-action="import-demo">استيراد المحتوى التجريبي</button></div>' : '') +
-        (S.mode === 'demo' ? '<div class="card"><h3>إعادة ضبط بيانات التجربة</h3>' +
-          '<p>بيرجع المحتوى التجريبي زي أول مرة، ويمسح الإضافات المحلية والنتايج.</p>' +
-          '<button class="btn danger" data-action="reset-demo">إعادة الضبط</button></div>' : '');
-    }
-
-    setHTML('<div class="wrap">' +
-      '<div class="crumbs"><a href="#/home">الرئيسية</a> / لوحة التحكم</div>' +
-      '<div class="lesson-head"><h1>لوحة التحكم</h1><div class="meta">ضيف مادة أو درس أو سؤال أو امتحان من غير كود.</div></div>' +
-      '<div class="admin-tabs">' + tabsHTML + '</div>' + panel + '</div>');
   }
 
   /* ------------------------- الأحداث ------------------------- */
@@ -646,57 +656,6 @@
       return;
     }
     if (action === 'print') { window.print(); return; }
-    if (action === 'admin-tab') {
-      S.adminTab = el.getAttribute('data-tab');
-      await viewAdmin();
-      return;
-    }
-    if (action === 'import-demo') {
-      if (!window.confirm('هيضيف 4 مواد و12 درس و24 سؤال و4 امتحانات لمشروع Firebase. نكمل؟')) return;
-      el.disabled = true;
-      el.textContent = 'بيستورد…';
-      try {
-        var res = await Backend.importDemoContent();
-        toast('تم الاستيراد: ' + res.subjects + ' مواد، ' + res.lessons + ' دروس، ' + res.questions + ' سؤال.');
-      } catch (err) {
-        toast('الاستيراد وقف: ' + (err.message || ''));
-      }
-      await viewAdmin();
-      return;
-    }
-    if (action === 'reset-demo') {
-      Backend.resetDemoContent();
-      toast('رجعت بيانات التجربة زي أول مرة.');
-      await viewAdmin();
-      return;
-    }
-  });
-
-  document.addEventListener('change', async function (e) {
-    var el = e.target;
-    var action = el.getAttribute ? el.getAttribute('data-action') : null;
-    if (action === 'admin-subject') {
-      S.adminSubject = el.value;
-      await viewAdmin();
-      return;
-    }
-    if (action === 'qtype') {
-      var tf = el.value === 'tf';
-      var o0 = document.getElementById('opt-0'), o1 = document.getElementById('opt-1'),
-        o2 = document.getElementById('opt-2'), o3 = document.getElementById('opt-3');
-      if (o0) o0.querySelector('span').textContent = tf ? 'الاختيار أ (صح)' : 'الاختيار أ';
-      if (o1) o1.querySelector('span').textContent = tf ? 'الاختيار ب (خطأ)' : 'الاختيار ب';
-      if (o2) o2.classList.toggle('hidden', tf);
-      if (o3) o3.classList.toggle('hidden', tf);
-      if (tf) {
-        o0.querySelector('input').value = 'صح';
-        o1.querySelector('input').value = 'خطأ';
-      } else {
-        if (o0) o0.querySelector('input').value = '';
-        if (o1) o1.querySelector('input').value = '';
-      }
-      return;
-    }
   });
 
   document.addEventListener('submit', async function (e) {
@@ -714,14 +673,16 @@
           var name = fv(form, 'name').trim();
           var email = fv(form, 'email').trim();
           var pass = fv(form, 'password');
+          var sec = fv(form, 'sectionId');
           if (name.length < 2) throw new Error('اكتب اسمك.');
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('صيغة الإيميل مش مظبوطة.');
           if (pass.length < 6) throw new Error('كلمة السر لازم 6 حروف على الأقل.');
-          await Backend.signUp(name, email, pass);
+          if (!sec) throw new Error('اختار قسمك.');
+          await Backend.signUp(name, email, pass, sec);
         } else {
           await Backend.signIn(fv(form, 'email').trim(), fv(form, 'password'));
         }
-        toast(id === 'form-signup' ? 'الحساب اتعمل. أهلاً بيك.' : 'أهلاً بيك تاني.');
+        toast(id === 'form-signup' ? 'أهلاً بيك في كوكب البكالوريا.' : 'أهلاً بيك تاني.');
       } catch (err) {
         box.innerHTML = '<div class="form-error">' + esc(Backend.friendlyError(err)) + '</div>';
       } finally {
@@ -730,11 +691,7 @@
       return;
     }
 
-    if (id === 'form-exam') {
-      e.preventDefault();
-      await submitExam(form);
-      return;
-    }
+    if (id === 'form-exam') { e.preventDefault(); await submitExam(form); return; }
 
     if (id === 'form-ask') {
       e.preventDefault();
@@ -757,81 +714,6 @@
       await viewAsk();
       return;
     }
-
-    if (id === 'form-subject') {
-      e.preventDefault();
-      var title = fv(form, 'title').trim();
-      if (!title) return;
-      try {
-        await Backend.addSubject({ title: title });
-        toast('المادة اتضافت.');
-        await viewAdmin();
-      } catch (err) { toast('مش اتحفظت: ' + (err.message || '')); }
-      return;
-    }
-
-    if (id === 'form-lesson') {
-      e.preventDefault();
-      var ltitle = fv(form, 'title').trim();
-      if (!ltitle) return;
-      var summary = fv(form, 'summary').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
-      try {
-        await Backend.addLesson({
-          subjectId: S.adminSubject, title: ltitle,
-          summary: summary, body: parseBody(fv(form, 'body'))
-        });
-        toast('الدرس اتضاف.');
-        await viewAdmin();
-      } catch (err) { toast('مش اتحفظ: ' + (err.message || '')); }
-      return;
-    }
-
-    if (id === 'form-question') {
-      e.preventDefault();
-      var qtext = fv(form, 'text').trim();
-      var qtype = fv(form, 'type');
-      if (!qtext) return;
-      var options = [];
-      if (qtype === 'tf') {
-        options = ['صح', 'خطأ'];
-      } else {
-        for (var k = 0; k < 4; k++) {
-          var v = fv(form, 'opt' + k).trim();
-          if (v) options.push(v);
-        }
-        if (options.length < 2) { toast('لازم اختيارين على الأقل.'); return; }
-      }
-      var ansIdx = Number(fv(form, 'answer'));
-      if (ansIdx >= options.length) { toast('الإجابة الصح لازم تكون من الاختيارات اللي كتبتها.'); return; }
-      try {
-        await Backend.addQuestion({
-          subjectId: S.adminSubject, lessonId: fv(form, 'lessonId'),
-          type: qtype, text: qtext, options: options, answer: ansIdx,
-          explanation: fv(form, 'explanation').trim()
-        });
-        toast('السؤال اتضاف.');
-        await viewAdmin();
-      } catch (err) { toast('مش اتحفظ: ' + (err.message || '')); }
-      return;
-    }
-
-    if (id === 'form-exam-new') {
-      e.preventDefault();
-      var etitle = fv(form, 'title').trim();
-      if (!etitle) return;
-      var ids = [];
-      form.querySelectorAll('input[name="qids"]:checked').forEach(function (c) { ids.push(c.value); });
-      if (!ids.length) { toast('اختار سؤال واحد على الأقل.'); return; }
-      try {
-        await Backend.addExam({
-          subjectId: S.adminSubject, title: etitle,
-          questionIds: ids, minutes: Number(fv(form, 'minutes')) || 0
-        });
-        toast('الامتحان اتضاف.');
-        await viewAdmin();
-      } catch (err) { toast('مش اتحفظ: ' + (err.message || '')); }
-      return;
-    }
   });
 
   /* ------------------------- التشغيل ------------------------- */
@@ -847,6 +729,7 @@
     var info = await Backend.init();
     S.mode = info.mode;
     S.user = Backend.user;
+    try { var st = await Backend.getSettings(); S.heroImage = st.heroImage || ''; } catch (e) {}
     renderBanner();
     if (info.warning) toast(info.warning);
     S.ready = true;

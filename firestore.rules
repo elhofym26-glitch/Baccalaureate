@@ -26,6 +26,11 @@ service cloud.firestore {
     }
 
     // المحتوى: قراءة لأي طالب مسجل، وكتابة للأدمن
+    // الأقسام: قراءة للكل (صفحة الدخول محتاجاها قبل التسجيل)
+    match /sections/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
     match /subjects/{docId} {
       allow read: if signedIn();
       allow write: if isAdmin();
@@ -61,6 +66,12 @@ service cloud.firestore {
     }
 
     // عدّاد أسئلة المساعد: مستند لكل طالب لكل يوم باسم <uid>_<التاريخ>
+    // إعدادات الموقع (صورة الرئيسية)
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /askLogs/{docId} {
       allow read: if signedIn() && docId.split('_')[0] == request.auth.uid;
       allow create, update: if signedIn()
