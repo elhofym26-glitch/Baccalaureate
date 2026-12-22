@@ -1,0 +1,76 @@
+rules_version = '2';
+
+// ===========================================================================
+// قواعد Firestore لمنصة البكالوريا
+// انسخ الملف ده كله وحطه في Firebase → Firestore Database → Rules → Publish
+// الفكرة: الطالب المسجل بيقرا المحتوى وبيحفظ نتيجته، والأدمن بس هو اللي بيكتب.
+// ===========================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // الأدمن = مستخدم موجود في مجموعة admins ومعاه active = true
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
+    }
+
+    // قائمة الأدمن: كل واحد يقرا حالته هو بس، والكتابة من الكونسول بس
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // المحتوى: قراءة لأي طالب مسجل، وكتابة للأدمن
+    match /subjects/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /lessons/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /questions/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /exams/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // النتايج: الطالب بيكتب نتيجته هو بس، وبيقرا نتايجه هو، والأدمن بيقرا الكل
+    match /attempts/{docId} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.score is number
+        && request.resource.data.total is number;
+      allow update, delete: if isAdmin();
+    }
+
+    // بيانات الطالب
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if signedIn() && request.auth.uid == uid;
+      allow delete: if isAdmin();
+    }
+
+    // عدّاد أسئلة المساعد: مستند لكل طالب لكل يوم باسم <uid>_<التاريخ>
+    match /askLogs/{docId} {
+      allow read: if signedIn() && docId.split('_')[0] == request.auth.uid;
+      allow create, update: if signedIn()
+        && docId.split('_')[0] == request.auth.uid
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+    // أي حاجة تانية: ممنوعة
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
