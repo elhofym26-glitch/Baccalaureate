@@ -1,10 +1,14 @@
 rules_version = '2';
 
 // ===========================================================================
-// كوكب البكالوريا — قواعد Firestore
+// BAK BOK — قواعد Firestore
 // انسخ الملف كله في Firebase → Firestore Database → Rules → Publish
-// الفكرة: الطالب المسجل يقرا المحتوى ويكتب حاجاته (نتيجته، تعليقه، رسالته)،
-// والأدمن فقط هو اللي ينشر محتوى.
+//
+// اللي اتغير في النسخة دي:
+//  • الطالب يقدر يحذف تعليقه هو بس (أو الأدمن)، ويعمل لايك على تعليق ويشيله.
+//  • عدّادات اللايك/الحفظ/عدد التعليقات بقت تتحدّث من الطالب بواحد بالظبط
+//    (قبل كده الطالب ماكانش قادر يزوّد عدّاد الدرس، فالرقم ماكانش بيتحرك).
+//  • جديد: stories (ستوري ٢٤ ساعة + مين شافها) و groups (جروبات + رسايل + استيكرز).
 // ===========================================================================
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -15,137 +19,140 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
     }
-    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    // عدّادات الدروس: مفيش حقل تاني اتغير، وكل عدّاد اتحرك خطوة واحدة بالكتير
+    function countersOnly() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'saves', 'commentsCount'])
+        && request.resource.data.get('likes', 0) - resource.data.get('likes', 0) in [-1, 0, 1]
+        && request.resource.data.get('saves', 0) - resource.data.get('saves', 0) in [-1, 0, 1]
+        && request.resource.data.get('commentsCount', 0) - resource.data.get('commentsCount', 0) in [-1, 0, 1];
+    }
+    // عدّاد لايكات التعليق: خطوة واحدة بالكتير
+    function commentLikeStep() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+        && request.resource.data.get('likes', 0) - resource.data.get('likes', 0) in [-1, 0, 1];
+    }
 
     // ---------- الأدمن ----------
     match /admins/{uid} {
-      allow read: if isSelf(uid);
-      allow write: if false;   // يتضاف من Firebase Console فقط
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;   // يتضاف من Firebase Console بس
     }
 
-    // ---------- ملفات الطلبة ----------
+    // ---------- الطلبة ----------
     match /users/{uid} {
-      allow read: if isSelf(uid) || isAdmin();
-      allow create: if isSelf(uid);
-      allow update: if isSelf(uid) || isAdmin();
+      allow read:   if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid;
+      allow update: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow delete: if isAdmin();
-    }
 
-    // ---------- محتوى المنصة: قراءة للطلبة المسجلين، كتابة للأدمن ----------
-    match /lectures/{id} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
-      match /{sub=**}/{docId} {
-        allow read: if signedIn();
-        allow write: if isAdmin();
-      }
-    }
-    match /lectureContent/{id} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
-    }
-    match /exams/{id} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
-
-      match /items/{itemId} {
-        allow read: if signedIn();
-        allow write: if isAdmin();
-      }
-      match /attempts/{attemptId} {
-        allow read: if signedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
-        allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      match /likes/{id}    { allow read, write: if signedIn() && request.auth.uid == uid; }
+      match /saves/{id}    { allow read, write: if signedIn() && request.auth.uid == uid; }
+      match /attempts/{id} {
+        allow read:   if signedIn() && (request.auth.uid == uid || isAdmin());
+        allow create: if signedIn() && request.resource.data.score is number;
         allow update, delete: if isAdmin();
       }
     }
-    match /examKeys/{id} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
-    }
-    match /questions/{id} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
-    }
-    match /homework/{id} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
-      match /submissions/{sid} {
-        allow read: if signedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
-        allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
-        allow update, delete: if isAdmin();
-      }
-    }
-    match /notifications/{id} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
-    }
-    match /library/{id} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
-    }
-    match /certRules/{id} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
-    }
-    match /achievements/{id} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
-    }
-    match /settings/{id} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
-    }
-    match /leaderboard/{id} {
-      allow read: if signedIn();
-      allow write: if isAdmin() || (signedIn() && (id == request.auth.uid || request.resource.data.uid == request.auth.uid));
-    }
 
-    // ---------- المنشورات ----------
-    match /posts/{id} {
-      allow read: if signedIn();
+    // ---------- الدروس ----------
+    match /lessons/{id} {
+      allow read:  if resource.data.published == true || isAdmin();
       allow write: if isAdmin();
+      // الطالب بيزوّد أو ينقص العدّادات بس (لايك / حفظ / عدد تعليقات)
+      allow update: if signedIn() && countersOnly();
 
       match /comments/{cid} {
-        allow read: if signedIn();
+        allow read:   if true;
         allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
-        allow update, delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
-      }
-      match /likes/{uid} {
-        allow read: if signedIn();
-        allow create, delete: if isSelf(uid);
-        allow update: if false;
+        // صاحب التعليق يعدّله أو يحذفه، والأدمن برضه؛ وأي طالب مسجل يزوّد/ينقص عدّاد لايكات التعليق
+        allow update: if isAdmin()
+          || (signedIn() && resource.data.uid == request.auth.uid)
+          || (signedIn() && commentLikeStep());
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+
+        // مين عمل لايك على التعليق
+        match /likes/{vuid} {
+          allow read:   if signedIn();
+          allow create: if signedIn() && vuid == request.auth.uid;
+          allow delete: if signedIn() && vuid == request.auth.uid;
+          allow update: if false;
+        }
       }
     }
 
-    // ---------- تواصل مع الإدارة ----------
-    match /messages/{id} {
-      allow read: if signedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
+    // ---------- كل التعليقات (لوحة التحكم) ----------
+    match /comments/{cid} {
+      allow read:   if isAdmin();
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
-      allow update, delete: if isAdmin();
+      allow update, delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
-    // ---------- المساعد الذكي: عدّاد الأسئلة اليومي لكل طالب ----------
-    // المسار: assistantUsage/{uid}/days/{YYYY-MM-DD} — الطالب بيقرا ويكتب سجله هو بس.
-    match /assistantUsage/{uid}/days/{day} {
-      allow read: if isSelf(uid);
-      allow create, update: if isSelf(uid)
+    // ---------- الستوري (٢٤ ساعة) ----------
+    match /stories/{sid} {
+      allow read: if signedIn();
+      // لازم تكون ستوري صاحبها، وفيها صورة أو كلام
+      allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.count is int
-        && request.resource.data.count >= 0
-        && request.resource.data.count <= 300;
-      allow delete: if false;
+        && request.resource.data.ms is number
+        && request.resource.data.get('name', '').size() <= 60
+        && request.resource.data.get('text', '').size() <= 200
+        && (request.resource.data.get('photo', '') != '' || request.resource.data.get('text', '') != '');
+      allow update: if false;
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+
+      // مين شاف الستوري (العدّاد والأسماء)
+      match /views/{vuid} {
+        allow read:   if signedIn();
+        allow create: if signedIn() && vuid == request.auth.uid;
+        allow update, delete: if false;
+      }
     }
 
-    // ---------- سجل النشاط ----------
-    match /activity/{id} {
-      allow read: if isAdmin();
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
-      allow update, delete: if false;
+    // ---------- جروبات المذاكرة ----------
+    match /groups/{gid} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.owner == request.auth.uid
+        && request.auth.uid in request.resource.data.members
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 3
+        && request.resource.data.name.size() <= 60;
+      allow update: if signedIn() && (
+          // صاحب الجروب يعدّل أي حاجة
+          resource.data.owner == request.auth.uid
+          // أو عضو بيحدّث آخر رسالة بس
+          || (request.auth.uid in resource.data.members
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastText', 'lastAt', 'lastUid']))
+          // أو طالب بينضم لنفسه: عضو واحد بس اتضاف، ومحدش اتشال
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+              && request.auth.uid in request.resource.data.members
+              && request.resource.data.members.hasAll(resource.data.members)
+              && request.resource.data.members.size() == resource.data.members.size() + 1)
+      );
+      allow delete: if isAdmin() || (signedIn() && resource.data.owner == request.auth.uid);
+
+      match /messages/{mid} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.members
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.get('text', '').size() <= 500;
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
     }
 
-    // أي حاجة تانية ممنوعة
-    match /{document=**} {
-      allow read, write: if false;
+    // ---------- أسئلة الامتحانات ----------
+    match /quizzes/{id} {
+      allow read:  if true;
+      allow write: if isAdmin();
     }
+
+    // ---------- النسخة القديمة (للاستيراد بس) ----------
+    match /lectures/{id}        { allow read: if isAdmin(); allow write: if false; }
+    match /lectureContent/{id}  { allow read: if isAdmin(); allow write: if false; }
+
+    // أي حاجة تانية: ممنوعة
+    match /{document=**} { allow read, write: if false; }
   }
 }

@@ -2,436 +2,148 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>لوحة التحكم | بكالوريا اليوم</title>
-<link rel="icon" href="assets/logo.png" type="image/png">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#16344f">
-<link rel="apple-touch-icon" href="icon-512.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css">
-<script>document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07070B">
+<title>BAK BOK — لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="icon-192.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#07070B;--surface:#12121A;--surface2:#1B1B26;--line:rgba(255,255,255,.09);--text:#F5F6FA;--muted:#9A9AAB;--lime:#C9FF3D;--heart:#FF2E5B;--teal:#22E3C8;--amber:#FFB020;--font:"Cairo","Segoe UI",Tahoma,sans-serif;--latin:"Space Grotesk",sans-serif}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;padding:18px 16px 60px;max-width:560px;margin:0 auto}
+.brand{font-family:var(--latin);font-weight:700;font-size:22px;letter-spacing:1px;direction:ltr;margin-bottom:4px}
+.brand b{color:var(--lime)}
+.sub{color:var(--muted);font-size:12.5px;margin-bottom:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+h2{font-size:15px;font-weight:900;margin-bottom:12px}
+h3{font-size:13px;font-weight:900;margin:14px 0 8px;color:var(--muted)}
+label.f{display:block;margin-bottom:11px}
+label.f span{display:block;font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:5px}
+input,select,textarea{width:100%;background:var(--surface2);border:1px solid var(--line);color:#fff;border-radius:12px;padding:12px 13px;font-family:inherit;font-size:14px}
+input[type=file]{padding:10px;font-size:12px;height:auto}
+input[type=file]::file-selector-button{background:var(--lime);color:#0B0F02;border:0;border-radius:8px;padding:8px 12px;font-family:inherit;font-weight:800;margin-left:8px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(201,255,61,.55)}
+textarea{min-height:120px;line-height:1.7;resize:vertical}
+.btn{width:100%;height:48px;border-radius:13px;background:var(--lime);color:#0B0F02;font-weight:900;font-size:14px;border:0;margin-top:6px}
+.btn:active{transform:scale(.99)}
+.btn.ghost{background:var(--surface2);color:#fff;border:1px solid var(--line)}
+.btn.danger{background:rgba(255,46,91,.16);color:#FF8AA0;border:1px solid rgba(255,46,91,.35)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:14px}
+.tab{flex:1 0 30%;height:38px;border-radius:10px;font-size:12.5px;font-weight:800;color:var(--muted);white-space:nowrap;background:none;border:0}
+.tab.on{background:var(--lime);color:#0B0F02}
+.note{font-size:12px;line-height:1.7;color:var(--muted);margin-top:8px}
+.note.err{color:#FF8AA0}.note.ok{color:var(--lime)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item .t{flex:1;font-size:13px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.1);color:var(--muted);flex:none}
+.badge.on{background:rgba(201,255,61,.16);color:var(--lime)}
+.mini{font-size:11px;font-weight:800;padding:7px 10px;border-radius:9px;background:var(--surface2);color:#fff;border:1px solid var(--line);flex:none}
+.prog{height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px;display:none}
+.prog.on{display:block}
+.prog i{display:block;height:100%;width:0;background:var(--lime)}
+.q{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--surface2)}
+.q .qn{font-size:11px;font-weight:900;color:var(--lime);margin-bottom:6px}
+.hide{display:none!important}
+</style>
 </head>
-<body data-page="admin">
-<a class="skip" href="#content">تخطي إلى المحتوى</a>
-<header class="topbar">
-  <button class="btn ghost icon" id="menuBtn" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="drawer" hidden>☰</button>
-  <a class="brand" href="admin.html"><img data-brand="logo" src="assets/logo.png" alt="بكالوريا اليوم" class="logo-wide"><span class="calli calli-head">بكالوريا اليوم</span><span class="sr-only">لوحة التحكم</span></a>
-  <span class="spacer"></span>
-  <a class="btn ghost" id="siteLink" href="index.html" hidden>رجوع للموقع</a>
-  <button class="btn ghost icon" id="themeBtn" type="button" aria-label="تبديل الوضع الفاتح والداكن">◐</button>
-  <button class="btn ghost" id="logoutBtn" type="button" hidden>تسجيل الخروج</button>
-</header>
-<div class="ornament" aria-hidden="true"></div>
-<div id="scrim" class="scrim" hidden></div>
-<nav id="drawer" class="drawer" aria-label="أقسام لوحة التحكم" hidden><ul id="navList"></ul></nav>
-<main id="content" tabindex="-1">
-  <div id="globalNotice" class="notice" role="status"></div>
-  <section id="adminLogin" class="card auth" aria-labelledby="alTitle">
-    <h1 id="alTitle">دخول الأدمن</h1>
-    <p class="muted">الحسابات تُنشأ من مالك المنصة فقط. لا يوجد تسجيل عام.</p>
-    <div id="authNotice" class="notice" role="alert" tabindex="-1"></div>
-    <form id="loginForm" novalidate>
-      <div class="field"><label for="l-email">البريد الإلكتروني</label><input id="l-email" type="email" autocomplete="email" required dir="ltr"><div class="err" id="l-email-err"></div></div>
-      <div class="field"><label for="l-pass">كلمة المرور</label><input id="l-pass" type="password" autocomplete="current-password" required dir="ltr"><div class="err" id="l-pass-err"></div></div>
-      <button class="btn" type="submit">دخول</button>
-    </form>
-  </section>
-  <div id="adminView" hidden>
-    <section class="sect" id="a-dashboard" data-title="الإحصائيات" aria-labelledby="dTitle">
-      <h1 id="dTitle">الإحصائيات</h1>
-      <div class="grid" id="statsGrid"></div>
-    </section>
-    <section class="sect" id="a-students" data-title="إدارة الطلاب" hidden aria-labelledby="stTitle">
-      <h1 id="stTitle">إدارة الطلاب</h1>
-      <p id="studentsNoPerm" class="empty" hidden>ليس لديك صلاحية إدارة الطلاب.</p>
-      <div id="studentsPanel" hidden>
-        <form id="studentFilters" class="card filters" role="search" novalidate>
-          <div class="field"><label for="f-q">بحث بالاسم أو البريد</label><input id="f-q" type="search"></div>
-          <div class="field"><label for="f-grade">القسم</label>
-            <select id="f-grade"><option value="">كل الأقسام</option><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div>
-          <div class="field"><label for="f-status">الحالة</label>
-            <select id="f-status"><option value="">الكل</option><option value="active">نشط</option><option value="suspended">موقوف</option></select></div>
-        </form>
-        <div id="studentsNotice" class="notice" role="status"></div>
-        <p id="studentsCount" class="muted" aria-live="polite"></p>
-        <div id="studentsList" class="grid"></div>
-      </div>
-      <dialog id="studentDialog" aria-labelledby="sdTitle">
-        <form id="studentForm" novalidate>
-          <h2 id="sdTitle">بيانات الطالب</h2>
-          <div class="field"><label for="sd-name">الاسم</label><input id="sd-name" required><div class="err" id="sd-name-err"></div></div>
-          <div class="field"><label for="sd-email">البريد الإلكتروني (لا يمكن تعديله)</label><input id="sd-email" dir="ltr" readonly></div>
-          <div class="field"><label for="sd-phone">هاتف الطالب</label><input id="sd-phone" type="tel" dir="ltr" required><div class="err" id="sd-phone-err"></div></div>
-          <div class="field"><label for="sd-parent">هاتف ولي الأمر</label><input id="sd-parent" type="tel" dir="ltr" required><div class="err" id="sd-parent-err"></div></div>
-          <div class="field"><label for="sd-grade">القسم</label>
-            <select id="sd-grade"><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div>
-          <p class="muted" id="sd-meta"></p>
-          <div id="sdNotice" class="notice" role="status"></div>
-          <div class="row-actions">
-            <button class="btn" type="submit">حفظ</button>
-            <button class="btn ghost" type="button" id="sdToggle"></button>
-            <button class="btn ghost danger" type="button" id="sdDelete">حذف الحساب</button>
-            <button class="btn ghost" type="button" id="sdClose">إغلاق</button>
-          </div>
-        </form>
-      </dialog>
-    </section>
-    <section class="sect" id="a-content" data-title="المحاضرات والملفات" hidden aria-labelledby="lcH">
-      <h1 id="lcH">المحاضرات والملفات</h1>
-      <p id="lecNoPerm" class="empty" hidden>ليس لديك صلاحية المحاضرات.</p>
-      <div id="lecPanel" hidden>
-        <form id="lecForm" class="card" novalidate>
-          <h2 id="lecFormTitle">إضافة محاضرة</h2>
-          <div class="field"><label for="lc-title">العنوان</label><input id="lc-title" required><div class="err" id="lc-title-err"></div></div>
-          <div class="field"><label for="lc-desc">الوصف</label><textarea id="lc-desc" rows="2"></textarea></div>
-          <div class="field"><label for="lc-grade">القسم المستهدف (مين يشوفها)</label><select id="lc-grade"><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select><p class="muted">الطالب بيشوف محاضرات صفه بس.</p></div>
-            <div class="field"><label for="lc-subject">المادة (اختياري)</label><select id="lc-subject"><option value="">كل المواد</option></select><p class="muted">سيبها «كل المواد» لو المحتوى لكل مواد القسم.</p></div>
-          <div class="field"><label for="lc-type">نوع المحتوى</label><select id="lc-type"><option value="youtube">فيديو YouTube</option><option value="video">رابط فيديو آخر</option><option value="pdf">ملف PDF / مذكرة (رابط)</option><option value="image">صورة (رابط)</option><option value="note">شرح مكتوب</option></select></div>
-          <div class="field" id="lc-url-wrap"><label for="lc-url">الرابط (https://)</label><input id="lc-url" type="url" dir="ltr"><div class="err" id="lc-url-err"></div></div>
-          <div class="field"><label for="lc-body">شرح مكتوب / ملاحظات</label><textarea id="lc-body" rows="4"></textarea></div>
-          <div class="field"><label for="lc-access">الإتاحة</label><select id="lc-access"><option value="free">مجاني</option><option value="paid">مدفوع</option></select></div>
-          <div class="field" id="lc-price-wrap" hidden><label for="lc-price">السعر (جنيه)</label><input id="lc-price" type="number" min="0" dir="ltr"></div>
-          <label class="check"><input type="checkbox" id="lc-pub"> نشر للطلاب</label>
-          <div class="row-actions"><button class="btn" type="submit">حفظ</button><button class="btn ghost" type="button" id="lcCancel" hidden>إلغاء التعديل</button></div>
-        </form>
-        <div id="lecAdminNotice" class="notice" role="status"></div>
-        <h2>المحاضرات الحالية</h2>
-        <div id="lecAdminList" class="grid"></div>
-      </div>
-    </section>
-    <section class="sect" id="a-videos" data-title="الفيديوهات" hidden aria-labelledby="vidAH">
-      <h1 id="vidAH">الفيديوهات</h1>
-      <p id="vidNoPerm" class="empty" hidden>ليس لديك صلاحية الفيديوهات.</p>
-      <div id="vidPanel" hidden>
-        <div class="card">
-          <h2>أضف فيديو</h2>
-          <p class="muted">زي القصص بالظبط: اختار الفيديو من موبايلك، اكتب العنوان، اختار القسم — وأول ما يترفع هينزل تحت في القايمة على طول، وتقدر تنشره أو تخفيه من الزرار اللي على الفيديو نفسه.</p>
-          <div class="row-actions">
-            <button class="btn" type="button" id="vdOpen">ارفع فيديو من موبايلك</button>
-            <button class="btn ghost" type="button" id="vdOpenYt">أو ضيف رابط YouTube</button>
-          </div>
-        </div>
-        <div id="vidNotice2" class="notice" role="status"></div>
-        <h2>الفيديوهات</h2>
-        <div id="vidAdminList" class="grid"></div>
-      </div>
-      <dialog id="vdDialog" class="video-dialog" aria-labelledby="vdDialogTitle">
-        <form id="vdForm" novalidate>
-          <h2 id="vdDialogTitle">ارفع فيديو</h2>
-          <div class="field"><label for="vd-file">الفيديو من موبايلك (حتى ١٠٠ ميجا)</label><input id="vd-file" type="file" accept="video/*" class="file-input"><p class="muted up-state" id="vd-file-state"></p></div>
-          <div class="field"><label for="vd-title">العنوان</label><input id="vd-title" maxlength="120" required><div class="err" id="vd-title-err"></div></div>
-          <div class="field"><label for="vd-grade">مين يشوفه؟</label><select id="vd-grade"><option value="all">كل الطلبة</option><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div>
-            <div class="field"><label for="vd-subject">المادة (اختياري)</label><select id="vd-subject"><option value="">كل المواد</option></select><p class="muted">سيبها «كل المواد» لو المحتوى لكل مواد القسم.</p></div>
-          <div class="field"><label for="vd-yt">أو رابط YouTube (بدل الملف)</label><input id="vd-yt" type="url" dir="ltr" placeholder="https://youtu.be/..."><div class="err" id="vd-yt-err"></div><p class="muted">لو الفيديو أطول من ١٠٠ ميجا ارفعه على YouTube «غير مدرج» وحط الرابط هنا.</p></div>
-          <div class="field"><label for="vd-desc">وصف (اختياري)</label><textarea id="vd-desc" rows="2"></textarea></div>
-          <details>
-            <summary class="muted">إعدادات إضافية</summary>
-            <div class="field"><label for="vd-order">الترتيب (الأصغر يظهر الأول)</label><input id="vd-order" type="number" min="1" value="1" dir="ltr"></div>
-            <label class="check"><input type="checkbox" id="vd-wm" checked> علامة مائية باسم الطالب على الفيديو</label>
-          </details>
-          <div id="vd-progress" class="up-progress" hidden><span id="vd-bar"></span></div>
-          <div id="vidNotice3" class="notice" role="status"></div>
-          <div class="row-actions"><button class="btn" type="submit" id="vdGo">ارفع وانشر</button><button class="btn ghost" type="button" id="vdCancel">إلغاء</button></div>
-        </form>
-      </dialog>
-    </section>
-    <section class="sect" id="a-posts" data-title="المنشورات" hidden aria-labelledby="poAH">
-      <h1 id="poAH">المنشورات</h1>
-      <p id="postNoPerm" class="empty" hidden>ليس لديك صلاحية المنشورات.</p>
-      <div id="postPanel" hidden>
-        <form id="postForm" class="card" novalidate>
-          <h2>منشور جديد</h2>
-          <div class="field"><label for="po-text">اكتب حاجة لطلابك</label><textarea id="po-text" rows="3" maxlength="2000" placeholder="مثال: مراجعة ليلة الامتحان بكرة الساعة 8، واللي عنده سؤال يكتبه في التعليقات."></textarea></div>
-          <div class="field"><label for="po-files">صور من موبايلك (حتى 5 صور)</label><input id="po-files" type="file" accept="image/*" multiple class="file-input"></div>
-          <div id="po-preview" class="po-preview"></div>
-          <div id="po-progress" class="up-progress" hidden><span id="po-bar"></span></div>
-          <div id="poNotice" class="notice" role="status"></div>
-          <div class="row-actions"><button class="btn" type="submit" id="poGo">انشر</button></div>
-        </form>
-        <h2>المنشورات</h2>
-        <div id="poList" class="grid"></div>
-      </div>
-    </section>
-    <section class="sect" id="a-homework" data-title="الواجبات" hidden aria-labelledby="hwAH">
-      <h1 id="hwAH">الواجبات</h1>
-      <p id="hwNoPerm" class="empty" hidden>ليس لديك صلاحية الواجبات.</p>
-      <div id="hwPanel" hidden>
-        <form id="hwAdminForm" class="card" novalidate>
-          <h2 id="hwFormTitle">إضافة واجب</h2>
-          <div class="field"><label for="hw-title">العنوان</label><input id="hw-title" required><div class="err" id="hw-title-err"></div></div>
-          <div class="field"><label for="hw-desc">الوصف</label><textarea id="hw-desc" rows="2"></textarea></div>
-          <div class="field"><label for="hw-grade">القسم المستهدف (مين يشوفه)</label><select id="hw-grade"><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select><p class="muted">الطالب بيشوف واجبات صفه بس.</p></div>
-            <div class="field"><label for="hw-subject">المادة (اختياري)</label><select id="hw-subject"><option value="">كل المواد</option></select><p class="muted">سيبها «كل المواد» لو المحتوى لكل مواد القسم.</p></div>
-          <div class="field"><label for="hw-url">رابط ملف أو صورة (اختياري)</label><input id="hw-url" type="url" dir="ltr"><div class="err" id="hw-url-err"></div></div>
-          <div class="field"><label for="hw-body">نص الواجب / الأسئلة</label><textarea id="hw-body" rows="4"></textarea></div>
-          <div class="field"><label for="hw-due">آخر موعد للتسليم (اختياري)</label><input id="hw-due" type="datetime-local" dir="ltr"></div>
-          <label class="check"><input type="checkbox" id="hw-pub"> نشر للطلاب</label>
-          <div class="row-actions"><button class="btn" type="submit">حفظ</button><button class="btn ghost" type="button" id="hwCancel" hidden>إلغاء التعديل</button></div>
-        </form>
-        <div id="hwAdminNotice" class="notice" role="status"></div>
-        <h2>الواجبات الحالية</h2>
-        <div id="hwAdminList" class="grid"></div>
-      </div>
-      <dialog id="subDialog" aria-labelledby="subTitle">
-        <h2 id="subTitle"></h2>
-        <div id="subNotice" class="notice" role="status"></div>
-        <div id="subList"></div>
-        <button class="btn ghost" type="button" id="subClose">إغلاق</button>
-      </dialog>
-    </section>
-    <section class="sect" id="a-exams" data-title="الامتحانات وبنك الأسئلة" hidden aria-labelledby="exAH">
-      <h1 id="exAH">الامتحانات وبنك الأسئلة</h1>
-      <p id="exNoPerm" class="empty" hidden>ليس لديك صلاحية الامتحانات.</p>
-      <div id="exPanel" hidden>
-        <h2>إنشاء امتحان</h2>
-        <form id="exForm" class="card" novalidate>
-          <h2 id="exFormTitle">امتحان جديد</h2>
-          <div class="field"><label for="ex-title">عنوان الامتحان</label><input id="ex-title" required><div class="err" id="ex-title-err"></div></div>
-          <div class="field"><label for="ex-kind">نوع الامتحان</label><select id="ex-kind"><option value="quiz">أسئلة داخل المنصة (اختيار من متعدد / صح وخطأ / مقالي)</option><option value="pdf">استيراد الأسئلة من ورقة PDF (بعد التفكيك بيبقى امتحان عادي)</option></select></div>
-          <div id="exPdfWrap" hidden>
-            <div class="field"><label for="ex-pdf">ملف الامتحان (PDF)</label><input id="ex-pdf" type="file" accept="application/pdf,.pdf" class="file-input"></div>
-            <div class="up-progress" id="exPdfProg" hidden><span id="exPdfBar"></span></div>
-            <p class="muted" id="exPdfState">اختار ملف الـ PDF من موبايلك. المنصة بترفعه وتفككه لأسئلة على طول، وبعدها تراجعها وتنشرها كامتحان عادي.</p>
-            <div class="row-actions"><button class="btn ghost" type="button" id="ex-pdf-extract">حوّل الورقة لأسئلة تاني</button></div>
-            <div class="field"><label for="ex-total">الدرجة الكلية للامتحان (اختياري)</label><input id="ex-total" type="number" min="0" step="0.5" dir="ltr"><p class="muted">الطالب بيدوس جنب أي سؤال على الورقة ويكتب إجابته، والإجابة بتتحفظ لوحدها. أنت بتفتح إجابات الطالب على الورقة من «النتائج» وتحدد الدرجة.</p></div>
-          </div>
-          <details class="adv" id="exPdfPeek" hidden><summary>شوف ورقة الـ PDF (لو محتاج تكتب أسئلتها بإيدك)</summary><div id="exPdfPages"></div></details>
-          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
-            <div class="field"><label for="ex-grade">القسم المستهدف</label><select id="ex-grade"><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div>
-            <div class="field"><label for="ex-subject">المادة (اختياري)</label><select id="ex-subject"><option value="">كل المواد</option></select><p class="muted">سيبها «كل المواد» لو المحتوى لكل مواد القسم.</p></div>
-            <div class="field"><label for="ex-dur">المدة (دقيقة)</label><input id="ex-dur" type="number" min="1" max="600" value="30" dir="ltr"></div>
-            <div class="field"><label for="ex-att">عدد المحاولات المسموح</label><input id="ex-att" type="number" min="1" max="20" value="1" dir="ltr"></div>
-            <div class="field"><label for="ex-pass">درجة النجاح (%)</label><input id="ex-pass" type="number" min="0" max="100" value="50" dir="ltr"></div>
-            <div class="field"><label for="ex-start">يفتح من</label><input id="ex-start" type="datetime-local" dir="ltr" required></div>
-            <div class="field"><label for="ex-end">يقفل في</label><input id="ex-end" type="datetime-local" dir="ltr" required></div>
-          </div>
-          <label class="check"><input type="checkbox" id="ex-showres" checked> الطالب يشوف درجته والإجابات الصح بعد التسليم</label>
-          <label class="check"><input type="checkbox" id="ex-shuffle"> ترتيب الأسئلة عشوائيًا لكل طالب</label>
-          <details class="adv">
-            <summary>خيارات إضافية (الوصف والحالة)</summary>
-            <div class="field"><label for="ex-desc">الوصف</label><textarea id="ex-desc" rows="2"></textarea></div>
-            <div class="field"><label for="ex-status">الحالة</label><select id="ex-status"><option value="published">منشور</option><option value="draft">مخفي (مسودة)</option><option value="closed">مغلق</option></select></div>
-          </details>
-          <p id="exLock" class="notice" hidden>تم بدء محاولات على هذا الامتحان، لذلك لا يمكن تغيير أسئلته. يمكنك تعديل باقي البيانات.</p>
-          <div id="exQWrap">
-            <h3>الأسئلة: <span id="exQCount">0</span> سؤال — <span id="exQTotal">0</span> درجة</h3>
-            <div id="exQList" class="grid"></div>
-            <div class="card" id="exComposer">
-              <h3 id="exqTitle">أضف سؤال</h3>
-              <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
-                <div class="field"><label for="exq-type">نوع السؤال</label><select id="exq-type"><option value="mcq">اختيار من متعدد</option><option value="tf">صح وخطأ</option><option value="essay">مقالي</option><option value="irab">إعراب</option></select></div>
-                <div class="field"><label for="exq-points">درجة السؤال</label><input id="exq-points" type="number" min="0.5" step="0.5" value="1" dir="ltr"></div>
-              </div>
-              <div class="field"><label for="exq-text">نص السؤال</label><textarea id="exq-text" rows="2"></textarea></div>
-              <fieldset class="perms" id="exq-mcq-wrap"><legend>الاختيارات (علّم على الإجابة الصح)</legend><div id="exqOpts"></div></fieldset>
-              <div class="field" id="exq-tf-wrap" hidden><label for="exq-tf">الإجابة الصح</label><select id="exq-tf"><option value="true">صح</option><option value="false">خطأ</option></select></div>
-              <div class="field" id="exq-model-wrap" hidden><label for="exq-model">الإجابة النموذجية (للمصحح فقط)</label><textarea id="exq-model" rows="2"></textarea></div>
-              <div class="row-actions"><button class="btn" type="button" id="exqAdd">أضف السؤال</button><button class="btn ghost" type="button" id="exqDup">سؤال زي اللي فات</button><button class="btn ghost" type="button" id="exqCancel" hidden>إلغاء التعديل</button></div>
-              <div id="exqNote" class="notice" role="status"></div>
-            </div>
-            <div class="card">
-              <h3>استيراد من بنك الأسئلة (اختياري)</h3>
-              <p class="muted">أسئلة البنك اللي لنفس القسم تظهر هنا. علّم على اللي تحبه واضغط «أضف المحدد»، أو خد دفعة عشوائية.</p>
-              <div id="exPick" class="picklist"></div>
-              <div class="row-actions">
-                <button class="btn ghost" type="button" id="exPickAdd">أضف المحدد</button>
-                <button class="btn ghost" type="button" id="exPickRandom">أضف عشوائي</button>
-                <div class="field" style="max-width:9rem"><label for="ex-rcount">عدد العشوائي</label><input id="ex-rcount" type="number" min="1" value="10" dir="ltr"></div>
-              </div>
-            </div>
-          </div>
-          <div class="row-actions"><button class="btn" type="submit">حفظ الامتحان</button><button class="btn ghost" type="button" id="exCancel" hidden>إلغاء التعديل</button></div>
-        </form>
-        <div id="exAdminNotice" class="notice" role="status"></div>
-        <h2>الامتحانات المحفوظة</h2>
-        <div id="exAdminList" class="grid"></div>
-        <h2>بنك الأسئلة</h2>
-        <details class="adv">
-          <summary>إضافة الأسئلة للبنك أو تعديلها (اختياري)</summary>
-        <form id="bqForm" class="card" novalidate>
-          <h2 id="bqFormTitle">إضافة سؤال</h2>
-          <div class="field"><label for="bq-type">نوع السؤال</label><select id="bq-type"><option value="mcq">اختيار من متعدد</option><option value="tf">صح وخطأ</option><option value="essay">مقالي</option><option value="irab">إعراب</option></select></div>
-          <div class="field"><label for="bq-grade">القسم</label><select id="bq-grade"><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div>
-          <div class="field"><label for="bq-lesson">الدرس (اختياري)</label><input id="bq-lesson"></div>
-          <div class="field"><label for="bq-text">نص السؤال</label><textarea id="bq-text" rows="3" required></textarea><div class="err" id="bq-text-err"></div></div>
-          <div class="field"><label for="bq-points">الدرجة</label><input id="bq-points" type="number" min="0.5" step="0.5" value="1" dir="ltr"></div>
-          <fieldset class="perms" id="bq-mcq-wrap"><legend>الاختيارات (حدد الإجابة الصحيحة بالدائرة)</legend><div id="bqOpts"></div></fieldset>
-          <div class="field" id="bq-tf-wrap" hidden><label for="bq-tf">الإجابة الصحيحة</label><select id="bq-tf"><option value="true">صح</option><option value="false">خطأ</option></select></div>
-          <div class="field" id="bq-model-wrap" hidden><label for="bq-model">الإجابة النموذجية (للمصحح فقط، لا تظهر للطالب)</label><textarea id="bq-model" rows="3"></textarea></div>
-          <div class="row-actions"><button class="btn" type="submit">حفظ السؤال</button><button class="btn ghost" type="button" id="bqCancel" hidden>إلغاء التعديل</button></div>
-        </form>
-        <div id="bqNotice" class="notice" role="status"></div>
-        <div class="card filters">
-          <div class="field"><label for="bf-grade">عرض أسئلة القسم</label><select id="bf-grade"><option value="">كل الأقسام</option><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div>
-          <div class="field"><label for="bf-type">النوع</label><select id="bf-type"><option value="">كل الأنواع</option><option value="mcq">اختيار من متعدد</option><option value="tf">صح وخطأ</option><option value="essay">مقالي</option><option value="irab">إعراب</option></select></div>
-        </div>
-        <div id="bqList" class="grid"></div>
-        </details>
-      </div>
-    </section>
-    <section class="sect" id="a-stories" data-title="القصص" hidden aria-labelledby="stAH">
-      <h1 id="stAH">القصص</h1>
-      <p id="stNoPerm" class="empty" hidden>ليس لديك صلاحية هذا القسم.</p>
-      <div id="stPanel" hidden>
-        <form id="stForm" class="card" novalidate>
-          <h2 id="stFormTitle">إضافة قصة</h2>
-          <div class="field"><label for="st-title">عنوان القصة</label><input id="st-title" required><div class="err" id="st-title-err"></div></div>
-          <div class="field"><label for="st-aud">مين يشوفها؟</label><select id="st-aud"><option value="all">كل الطلبة</option><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div><div class="field"><label for="st-body">نص القصة</label><textarea id="st-body" rows="8"></textarea></div>
-            <div class="field"><label for="st-subject">المادة (اختياري)</label><select id="st-subject"><option value="">كل المواد</option></select><p class="muted">سيبها «كل المواد» لو المحتوى لكل مواد القسم.</p></div>
-          <div class="field"><label for="st-url">رابط (اختياري، https)</label><input id="st-url" type="url" dir="ltr"></div>
-          <label class="check"><input type="checkbox" id="st-pub" checked> نشر للطلاب</label>
-          <div class="row-actions"><button class="btn" type="submit">نشر القصة</button><button class="btn ghost" type="button" id="stCancel" hidden>إلغاء التعديل</button></div>
-        </form>
-        <div id="stNote" class="notice" role="status"></div>
-        <div id="stAdminList" class="grid"></div>
-      </div>
-    </section>
-    <section class="sect" id="a-notifs" data-title="الإشعارات" hidden aria-labelledby="ntAH">
-      <h1 id="ntAH">الإشعارات</h1>
-      <p id="ntNoPerm" class="empty" hidden>ليس لديك صلاحية هذا القسم.</p>
-      <div id="ntPanel" hidden>
-        <form id="ntForm" class="card" novalidate>
-          <h2>إشعار جديد</h2>
-          <p class="muted">اكتب العنوان والنص، واختار مين يشوف الإشعار، واضغط نشر.</p>
-          <div class="field"><label for="nt-title">العنوان</label><input id="nt-title" required></div><div class="field"><label for="nt-aud">مين يشوفه؟</label><select id="nt-aud"><option value="all">كل الطلبة</option><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div><div class="field"><label for="nt-body">النص</label><textarea id="nt-body" rows="3"></textarea></div>
-            <div class="field"><label for="nt-subject">المادة (اختياري)</label><select id="nt-subject"><option value="">كل المواد</option></select><p class="muted">سيبها «كل المواد» لو المحتوى لكل مواد القسم.</p></div>
-          <div class="row-actions"><button class="btn" type="submit">نشر الإشعار</button><button class="btn ghost" type="button" id="ntCancel" hidden>إلغاء التعديل</button></div>
-        </form>
-        <div id="ntNote" class="notice" role="status"></div>
-        <div id="ntAdminList" class="grid"></div>
-      </div>
-    </section>
-    <section class="sect" id="a-rewards" data-title="الإنجازات والشهادات والترتيب" hidden aria-labelledby="rwAH">
-      <h1 id="rwAH">الإنجازات والشهادات والترتيب</h1>
-      <p id="rwNoPerm" class="empty" hidden>ليس لديك صلاحية هذا القسم.</p>
-      <div id="rwPanel" hidden>
-        <form id="acForm" class="card" novalidate>
-          <h2>إضافة إنجاز</h2>
-          <div class="field"><label for="ac-title">اسم الإنجاز</label><input id="ac-title" required></div><div class="field"><label for="ac-desc">الوصف</label><input id="ac-desc" ></div><div class="field"><label for="ac-type">الشرط</label><select id="ac-type"></select></div><div class="field"><label for="ac-th">الحد المطلوب</label><input id="ac-th" type="number" min="1" value="1" dir="ltr"></div><div class="field"><label for="ac-pts">النقاط</label><input id="ac-pts" type="number" min="0" value="10" dir="ltr"></div><label class="check"><input type="checkbox" id="ac-on" checked> فعال</label>
-          <div class="row-actions"><button class="btn" type="submit">حفظ</button><button class="btn ghost" type="button" id="acCancel" hidden>إلغاء التعديل</button></div>
-        </form>
-        <div id="acNote" class="notice" role="status"></div>
-        <div id="acList" class="grid"></div>
-        <h2>شروط الشهادات</h2>
-        <form id="crForm" class="card" novalidate>
-          <h2>إضافة شهادة</h2>
-          <div class="field"><label for="cr-title">اسم الشهادة</label><input id="cr-title" required></div><div class="field"><label for="cr-passed">عدد الامتحانات الناجحة المطلوب</label><input id="cr-passed" type="number" min="0" value="1" dir="ltr"></div><div class="field"><label for="cr-avg">أقل متوسط (%)</label><input id="cr-avg" type="number" min="0" max="100" value="50" dir="ltr"></div><div class="field"><label for="cr-text">نص إضافي على الشهادة (اختياري)</label><textarea id="cr-text" rows="2"></textarea></div>
-          <div class="row-actions"><button class="btn" type="submit">حفظ</button><button class="btn ghost" type="button" id="crCancel" hidden>إلغاء التعديل</button></div>
-        </form>
-        <div id="crNote" class="notice" role="status"></div>
-        <div id="crList" class="grid"></div>
-        <h2>قواعد الترتيب</h2>
-        <form id="rkForm" class="card" novalidate>
-          <div class="field"><label for="rk-metric">الترتيب حسب</label><select id="rk-metric"><option value="avg">متوسط النسبة المئوية</option><option value="total">مجموع الدرجات</option></select></div><div class="field"><label for="rk-min">أقل عدد امتحانات للدخول في الترتيب</label><input id="rk-min" type="number" min="1" value="1" dir="ltr"></div>
-          <label class="check"><input type="checkbox" id="rk-missing"> احتساب الامتحانات غير المؤداة بصفر في المتوسط</label>
-          <label class="check"><input type="checkbox" id="rk-names"> إظهار أسماء الطلاب في الترتيب (وإلا يظهر "طالب")</label>
-          <button class="btn" type="submit">حفظ القواعد</button>
-        </form>
-        <div id="rkNote" class="notice" role="status"></div>
-      </div>
-    </section>
-    <section class="sect" id="a-results" data-title="النتائج" hidden aria-labelledby="rsAH">
-      <h1 id="rsAH">النتائج والتصحيح</h1>
-      <p id="resNoPerm" class="empty" hidden>ليس لديك صلاحية النتائج.</p>
-      <div id="resPanel" hidden>
-        <div class="card filters">
-          <div class="field"><label for="rs-exam">الامتحان</label><select id="rs-exam"><option value="">اختر امتحانًا</option></select></div>
-          <button class="btn ghost" type="button" id="rsRecalc">إعادة حساب التصحيح التلقائي</button>
-        </div>
-        <p class="muted">التصحيح التلقائي (اختيار من متعدد وصح وخطأ) يتم عند فتح نتائج الامتحان من هنا. المقالي والإعراب تصححهم يدويًا.</p>
-        <div id="rsAdminNotice" class="notice" role="status"></div>
-        <p id="rsSummary" class="muted" aria-live="polite"></p>
-        <div id="rsTable" class="grid"></div>
-      </div>
-      <dialog id="rvDialog" aria-labelledby="rvTitle">
-        <h2 id="rvTitle"></h2>
-        <div id="rvNotice" class="notice" role="status"></div>
-        <div id="rvBody"></div>
-        <div class="row-actions"><button class="btn" type="button" id="rvSave">حفظ التصحيح</button><button class="btn ghost" type="button" id="rvClose">إغلاق</button></div>
-      </dialog>
-    </section>
-    <section class="sect" id="a-messages" data-title="الرسائل وبيانات التواصل" hidden aria-labelledby="msAH">
-      <h1 id="msAH">الرسائل وبيانات التواصل</h1>
-      <p id="msNoPerm" class="empty" hidden>ليس لديك صلاحية هذا القسم.</p>
-      <div id="msPanel" hidden>
-        <form id="csForm" class="card" novalidate>
-          <h2>بيانات التواصل التي تظهر للطلاب</h2>
-          <div class="field"><label for="cs-phones">أرقام الهاتف</label><input id="cs-phones" dir="ltr"></div><div class="field"><label for="cs-wa">رقم واتساب</label><input id="cs-wa" dir="ltr"></div><div class="field"><label for="cs-email">البريد</label><input id="cs-email" type="email" dir="ltr"></div><div class="field"><label for="cs-hours">مواعيد الرد</label><input id="cs-hours" ></div>
-          <button class="btn" type="submit">حفظ</button>
-        </form>
-        <div id="csNote" class="notice" role="status"></div>
-        <h2>رسائل الطلاب</h2>
-        <div id="msgNote" class="notice" role="status"></div>
-        <div id="msgList" class="grid"></div>
-      </div>
-    </section>
-    <section class="sect" id="a-admins" data-title="إدارة الأدمن" hidden aria-labelledby="adTitle">
-      <h1 id="adTitle">إدارة الأدمن</h1>
-      <p id="adminsNotOwner" class="empty" hidden>هذا القسم لمالك المنصة فقط.</p>
-      <div id="adminsOwner" hidden>
-        <form id="addAdminForm" class="card" novalidate>
-          <h2>إضافة أدمن جديد</h2>
-          <div class="field"><label for="aa-name">الاسم</label><input id="aa-name" required><div class="err" id="aa-name-err"></div></div>
-          <div class="field"><label for="aa-email">البريد الإلكتروني</label><input id="aa-email" type="email" dir="ltr" required><div class="err" id="aa-email-err"></div></div>
-          <div class="field"><label for="aa-pass">كلمة مرور مؤقتة (8 أحرف على الأقل)</label><input id="aa-pass" type="password" dir="ltr" autocomplete="new-password" required><div class="err" id="aa-pass-err"></div></div>
-          <fieldset class="perms"><legend>الصلاحيات</legend><div id="permBoxes"></div></fieldset>
-          <button class="btn" type="submit">إضافة الأدمن</button>
-        </form>
-        <div id="adminsNotice" class="notice" role="status"></div>
-        <h2>الأدمن الحاليون</h2>
-        <div id="adminsList" class="grid"></div>
-      </div>
-    </section>
-  </div>
-</main>
-<script>
-/* تشخيص: لو script.js ما اشتغلش تظهر رسالة توضح السبب */
-window.addEventListener("error", function (e) {
-  var n = document.getElementById("globalNotice"); if (!n) return;
-  n.className = "notice error"; n.textContent = "خطأ في الكود: " + (e.message || "غير معروف") + (e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : "");
-});
-setTimeout(function () {
-  if (window.__lmsReady) return;
-  var n = document.getElementById("globalNotice"); if (!n || n.textContent) return;
-  n.className = "notice error";
-  n.textContent = location.protocol === "file:" ? "افتح الموقع بـ Live Server (زر Go Live). فتح الملف مباشرة لا يعمل." : "ملف script.js لم يعمل. تأكد أن اسمه script.js بالظبط (من غير .txt) وأنه في نفس فولدر index.html، وافتح F12 > Console.";
-}, 2500);
-</script>
-<button id="upOpen" class="btn fab" type="button" hidden>
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-  <span>إضافة جديد</span>
-</button>
-<div id="upDialog" class="updialog" hidden role="dialog" aria-modal="true" aria-labelledby="upTitle">
-  <form id="upForm" class="upcard" novalidate>
-    <h2 id="upTitle">إضافة جديد</h2>
-    <p class="muted">اختار ملف من موبايلك، اكتب عنوان، وانشر. مفيش روابط.</p>
-    <div class="field">
-      <label for="up-file">الملف (صورة، PDF، فيديو، أو صوت)</label>
-      <input id="up-file" type="file" accept="image/*,application/pdf,video/*,audio/*" class="file-input">
-    </div>
-    <div id="up-preview" class="up-preview"></div>
-    <div class="field"><label for="up-title">العنوان</label><input id="up-title" maxlength="120" required></div>
-    <div class="field">
-      <label for="up-sect">ينشر فين؟</label>
-      <select id="up-sect">
-        <option value="stories">قصص</option>
-        <option value="videos">فيديوهات</option>
-        <option value="notifs">إشعار للطلاب</option>
-      </select>
-    </div>
-    <div class="field"><label for="up-aud">مين يشوفه؟</label><select id="up-aud"><option value="all">كل الطلبة</option><option value="health">الطب وعلوم الحياة</option><option value="eng">الهندسة وعلوم الحاسب</option><option value="business">إدارة الأعمال</option><option value="arts">الأدب</option></select></div><div class="field"><label for="up-body">نبذة أو نص (اختياري)</label><textarea id="up-body" rows="3"></textarea></div>
-            <div class="field"><label for="up-subject">المادة (اختياري)</label><select id="up-subject"><option value="">كل المواد</option></select><p class="muted">سيبها «كل المواد» لو المحتوى لكل مواد القسم.</p></div>
-    <div id="up-progress" class="up-progress" hidden><span id="up-bar"></span></div>
-    <div id="upNote" class="notice" role="status"></div>
-    <div class="row-actions">
-      <button class="btn" id="upGo" type="submit">نشر</button>
-      <button class="btn ghost" id="upCancel" type="button">إلغاء</button>
-    </div>
-  </form>
+<body>
+<div class="brand">BAK<b>BOK</b></div>
+<div class="sub">لوحة التحكم — انشر درس، فيديو، وامتحان</div>
+
+<div class="card" id="loginCard">
+  <h2>دخول المعلم</h2>
+  <label class="f"><span>البريد الإلكتروني</span><input id="email" type="email" dir="ltr" placeholder="you@gmail.com"></label>
+  <label class="f"><span>كلمة السر</span><input id="pass" type="password" dir="ltr" placeholder="••••••"></label>
+  <button class="btn" id="loginBtn">دخول</button>
+  <p class="note" id="loginNote"></p>
 </div>
-<script type="module" src="script.js"></script>
+
+<div id="app" class="hide">
+  <div class="card" style="display:flex;align-items:center;gap:10px">
+    <div style="flex:1"><b id="who" style="font-size:13.5px"></b><div class="note" style="margin:2px 0 0">أدمن</div></div>
+    <button class="mini" id="logoutBtn">خروج</button>
+  </div>
+
+  <div class="card" style="padding:12px">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center">
+      <div><b id="stStudents" style="font-family:var(--latin);font-size:20px">–</b><div class="note" style="margin:0">طالب</div></div>
+      <div><b id="stLessons" style="font-family:var(--latin);font-size:20px">–</b><div class="note" style="margin:0">درس</div></div>
+      <div><b id="stComments" style="font-family:var(--latin);font-size:20px">–</b><div class="note" style="margin:0">تعليق</div></div>
+      <div><b id="stAttempts" style="font-family:var(--latin);font-size:20px">–</b><div class="note" style="margin:0">امتحان</div></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="lesson">درس جديد</button>
+    <button class="tab" data-tab="quiz">امتحان</button>
+    <button class="tab" data-tab="list">الدروس</button>
+    <button class="tab" data-tab="students">الطلبة</button>
+    <button class="tab" data-tab="comments">التعليقات</button>
+    <button class="tab" data-tab="imp">استيراد</button>
+  </div>
+
+  <!-- درس جديد -->
+  <div class="card" id="tab-lesson">
+    <h2>درس جديد</h2>
+    <label class="f"><span>عنوان الدرس</span><input id="lTitle" placeholder="الحلقة for: 3 سطور بدل 100"></label>
+    <div class="row">
+      <label class="f"><span>القسم</span><select id="lSection"></select></label>
+      <label class="f"><span>المادة</span><select id="lSubject"></select></label>
+    </div>
+    <div class="row">
+      <label class="f"><span>النوع</span><select id="lType"><option value="video">فيديو</option><option value="slide">شرح (صورة + كلام)</option></select></label>
+      <label class="f"><span>المدة</span><input id="lDur" placeholder="1:30" dir="ltr"></label>
+    </div>
+    <label class="f"><span>فيديو من موبايلك (اختياري)</span><input id="lVideo" type="file" accept="video/*"></label>
+    <label class="f"><span>أو رابط فيديو مباشر (mp4)</span><input id="lUrl" dir="ltr" placeholder="https://...mp4"></label>
+    <label class="f"><span>صورة الغلاف (من موبايلك)</span><input id="lPoster" type="file" accept="image/*"></label>
+    <label class="f"><span>الشرح</span><textarea id="lBody" placeholder="اكتب الشرح هنا. سيب سطر فاضي بين الفقرات."></textarea></label>
+    <label class="f" style="display:flex;align-items:center;gap:8px"><input id="lPub" type="checkbox" checked style="width:18px;height:18px;flex:none"><span style="margin:0">انشر على طول</span></label>
+    <button class="btn" id="saveLesson">حفظ الدرس</button>
+    <div class="prog" id="lProg"><i></i></div>
+    <p class="note" id="lNote"></p>
+  </div>
+
+  <!-- امتحان -->
+  <div class="card hide" id="tab-quiz">
+    <h2>أسئلة الامتحان</h2>
+    <label class="f"><span>الدرس</span><select id="qLesson"></select></label>
+    <div id="qBox"></div>
+    <button class="btn ghost" id="addQ">+ سؤال</button>
+    <button class="btn" id="saveQ">حفظ الأسئلة</button>
+    <p class="note" id="qNote"></p>
+  </div>
+
+  <!-- الدروس -->
+  <div class="card hide" id="tab-list">
+    <h2>الدروس المنشورة</h2>
+    <div id="listBox"><p class="note">جاري التحميل…</p></div>
+  </div>
+
+  <!-- الطلبة -->
+  <div class="card hide" id="tab-students">
+    <h2>الطلبة</h2>
+    <div id="studentsBox"><p class="note">جاري التحميل…</p></div>
+  </div>
+
+  <!-- التعليقات -->
+  <div class="card hide" id="tab-comments">
+    <h2>آخر التعليقات</h2>
+    <div id="commentsBox"><p class="note">جاري التحميل…</p></div>
+  </div>
+
+  <!-- استيراد -->
+  <div class="card hide" id="tab-imp">
+    <h2>استيراد من النسخة القديمة</h2>
+    <p class="note">بيقرا المحاضرات القديمة (lectures) ويحوّلها لدروس في BAK BOK. اللي بيتنشر بس هو اللي بيتستورد.</p>
+    <button class="btn" id="impBtn" style="margin-top:12px">استيراد الدروس القديمة</button>
+    <p class="note" id="impNote"></p>
+  </div>
+</div>
+
+<script type="module" src="js/admin.js"></script>
 </body>
 </html>

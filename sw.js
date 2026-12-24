@@ -1,153 +1,31 @@
-/* بكالوريا اليوم — Service Worker (v4)
-   الهدف: التطبيق يفتح ويتنقل من غير إنترنت، وأي ملف جديد على جيت هاب يظهر على طول.
-   الطريقة: كل ملف من نفس الموقع بيتجاب من النت الأول (بحد أقصى 6 ثواني)،
-   ولو النت قطع أو اتأخر بيرجع من الكاش. طلبات فايربيز والخطوط مش بتتخزن ولا بتتعرض. */
+/* BAK BOK service worker: التطبيق يفتح من غير إنترنت، وأي ملف جديد يظهر على طول */
+const CACHE = "bakbok-v3";
+const CORE = ["./", "index.html", "admin.html", "app.css", "js/app.js", "js/config.js", "js/data.js",
+  "js/social.js", "manifest.json", "icon-192.png", "icon-512.png",
+  "assets/code.webp", "assets/book.webp", "assets/history.webp", "assets/science.webp", "assets/hero.webp",
+  "assets/english.webp", "assets/chart.webp", "assets/brain.webp", "assets/business.webp",
+  "assets/eng.webp", "assets/health.webp", "assets/arts.webp"];
 
-var CACHE = "bacctoday-v10";
-var OFFLINE_HTML = "index.html";
-var CORE = [
-  "./",
-  "index.html",
-  "admin.html",
-  "style.css",
-  "script.js",
-  "extras.js",
-  "exams.js",
-  "content.js",
-  "videos.js",
-  "posts.js",
-  "assistant.js",
-  "assistant-prompt.js",
-  "subjects.js",
-  "firebase-config.js",
-  "manifest.json",
-  "assets/logo.png",
-  "assets/logo-128.png",
-  "assets/hero.jpg",
-  "assets/icon-192.png",
-  "assets/icon-512.png",
-  "assets/sections/health.jpg",
-  "assets/sections/eng.jpg",
-  "assets/sections/business.jpg",
-  "assets/sections/arts.jpg",
-  "assets/covers/lesson.jpg",
-  "assets/covers/summary.jpg",
-  "assets/covers/exam.jpg",
-  "assets/covers/video.jpg",
-  "assets/subjects/book.jpg",
-  "assets/subjects/history.jpg",
-  "assets/subjects/english.jpg",
-  "assets/subjects/science.jpg",
-  "assets/subjects/code.jpg",
-  "assets/subjects/chart.jpg",
-  "assets/subjects/brain.jpg",
-  "assets/subjects/globe.jpg"
-];
-var TIMEOUT_MS = 6000;
-
-self.addEventListener("install", function (event) {
-  self.skipWaiting();
-  event.waitUntil(
-    caches.open(CACHE).then(function (cache) {
-      return Promise.all(CORE.map(function (url) {
-        return cache.add(new Request(url, { cache: "reload" })).catch(function () {});
-      }));
-    })
-  );
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()).catch(()=>{}));
 });
-
-self.addEventListener("activate", function (event) {
-  event.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(keys.map(function (key) {
-        if (key !== CACHE) return caches.delete(key);
-      }));
-    }).then(function () {
-      return self.clients.claim();
-    })
-  );
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-
-// إشعارات الجهاز: الضغط على الإشعار يفتح المنصة أو يرجّعها للمقدمة
-self.addEventListener("notificationclick", function (event) {
-  event.notification.close();
-  event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
-      for (var i = 0; i < list.length; i++) {
-        var c = list[i];
-        if (c.url.indexOf(self.location.origin) === 0 && "focus" in c) return c.focus();
-      }
-      if (self.clients.openWindow) return self.clients.openWindow("./index.html#s-home");
-    })
-  );
-});
-
-self.addEventListener("message", function (event) {
-  if (event.data === "SKIP_WAITING") self.skipWaiting();
-});
-
-function fromCache(request) {
-  return caches.match(request, { ignoreSearch: true }).then(function (hit) {
-    if (hit) return hit;
-    if (request.mode === "navigate") {
-      var isAdmin = /admin\.html/.test(new URL(request.url).pathname);
-      return caches.match(isAdmin ? "admin.html" : OFFLINE_HTML, { ignoreSearch: true }).then(function (page) {
-        return page || new Response("لا يوجد اتصال بالإنترنت.", {
-          status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
-        });
-      });
+self.addEventListener("fetch", e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET") return;
+  if (url.origin !== location.origin) return;            // فايربيز والخطوط: من النت على طول
+  if (/\.(mp4)$/.test(url.pathname)) return;             // الفيديوهات مش بتتخزن
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      const fresh = await fetch(e.request, {cache: "no-store"});
+      if (fresh && fresh.status === 200) cache.put(e.request, fresh.clone());
+      return fresh;
+    } catch {
+      const hit = await cache.match(e.request, {ignoreSearch: true});
+      return hit || (await cache.match("index.html")) || Response.error();
     }
-    return new Response("لا يوجد اتصال بالإنترنت.", {
-      status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
-    });
-  });
-}
-
-self.addEventListener("fetch", function (event) {
-  var request = event.request;
-  if (request.method !== "GET") return;
-  var url;
-  try { url = new URL(request.url); } catch (e) { return; }
-  // صورة شاشة الافتتاح على كلاوديناري: تتخزن عشان الافتتاح يشتغل من غير نت
-  // الفيديوهات مش بتتخزن هنا: المشغّل بيطلب أجزاء (Range) والكاش بيكسر التقديم، فبتتساب للنت مباشرة
-  if (url.hostname === "res.cloudinary.com") {
-    if (url.pathname.indexOf("/image/upload/") === -1) return;
-    event.respondWith(
-      caches.match(request, { ignoreSearch: true }).then(function (hit) {
-        return hit || fetch(request).then(function (res) {
-          if (res && res.status === 200) {
-            var copy = res.clone();
-            caches.open(CACHE).then(function (c) { c.put(request, copy); }).catch(function () {});
-          }
-          return res;
-        });
-      })
-    );
-    return;
-  }
-  if (url.origin !== self.location.origin) return;   // فايربيز والخطوط: سايبها للمتصفح
-
-  event.respondWith(
-    new Promise(function (resolve) {
-      var done = false;
-      var timer = setTimeout(function () {
-        if (done) return;
-        done = true;
-        fromCache(request).then(resolve);
-      }, TIMEOUT_MS);
-
-      fetch(request).then(function (response) {
-        if (response && response.status === 200 && response.type === "basic") {
-          var copy = response.clone();
-          caches.open(CACHE).then(function (cache) { cache.put(request, copy); }).catch(function () {});
-        }
-        if (done) return;
-        done = true; clearTimeout(timer); resolve(response);
-      }).catch(function () {
-        if (done) return;
-        done = true; clearTimeout(timer);
-        fromCache(request).then(resolve);
-      });
-    })
-  );
+  })());
 });
